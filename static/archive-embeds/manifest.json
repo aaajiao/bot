@@ -1,6 +1,6 @@
 {
   "created_utc": "2026-10-22T17:16:36.006525+00:00",
-  "purpose": "Static license texts for existing artwork iframes where cross-site framing is restricted or a historical section link no longer resolves. No proxying, scripts, tracking, or external assets.",
+  "purpose": "Self-contained license pages and plain text for the ten copyleft frames. Original authoring URLs are retained. The player loads no scripts, tracking or remote assets from these pages.",
   "files": [
     {
       "slug": "apache-license-2.0",
@@ -85,6 +85,106 @@
       "text_bytes": 3464,
       "text_sha256": "be22ec3ceb9aa162878f3a51fdd8ef37f1d862b8e928263dc6034ca0578ec60d",
       "html_sha256": "025ae1b7230443d1e8efdb4b41f1d3e9cfdaf3d5a99e1f8971f66d95367ae20d",
+      "license_text_unmodified": true
+    },
+    {
+      "slug": "unlicense",
+      "source": "https://unlicense.org/UNLICENSE",
+      "original_page": "https://unlicense.org/",
+      "fetched_final_url": "https://unlicense.org/UNLICENSE",
+      "retrieved_utc": "2026-12-14T19:38:17Z",
+      "page_bytes": 46453,
+      "page_sha256": "75db4811cd42379dbe52554cb19851fd4a54f9b0f510328031119bee082423ba",
+      "page_repository": "https://github.com/unlicense/unlicense.org/tree/5b05e26d711e32508f46d7a1381f988079e42b4e",
+      "page_license": "https://github.com/unlicense/unlicense.org/blob/5b05e26d711e32508f46d7a1381f988079e42b4e/README.md#contributions",
+      "selection": "Full page with the original light and dark palettes selected by prefers-color-scheme. The rendered navigation and page text are preserved. Scripts, analytics and automatic network requests are removed. Controls requiring JavaScript are disabled. Links open in the same frame and use HTTPS or local fragments.",
+      "assets": [
+        {
+          "source": "https://unlicense.org/assets/style.CwNnKCVM.css",
+          "bytes": 108301,
+          "sha256": "dc894798d2009fe9a0caf531518ba2d49b9eec80455d3b176d9c29c73852b68b"
+        },
+        {
+          "source": "https://unlicense.org/vp-icons.css",
+          "bytes": 1505,
+          "sha256": "72224e6a6ea01eff802a4914381ddd4b7c024e38c52e8eb16a74a9fda2c09657"
+        },
+        {
+          "source": "https://unlicense.org/assets/inter-roman-latin.Di8DUHzh.woff2",
+          "bytes": 67792,
+          "sha256": "f7ab715caa2c78facb4334b211c81ee66f037cf9c99ca3f24acd543e84a93278"
+        }
+      ],
+      "asset_licenses": [
+        "https://github.com/vuejs/vitepress/blob/v1.6.4/LICENSE",
+        "https://github.com/rsms/inter/blob/master/LICENSE.txt"
+      ],
+      "text_extraction": "The official UNLICENSE file is byte-identical to the text of the first pre element in the source and archived HTML.",
+      "text_bytes": 1212,
+      "text_sha256": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c",
+      "html_sha256": "4cf54ee1a38c313cfa6d56e33f1ddf2f400b721dd960693a70a8d19ff108b59a",
+      "license_text_unmodified": true
+    },
+    {
+      "slug": "wtfpl",
+      "source": "https://www.wtfpl.net/txt/copying/",
+      "original_page": "https://www.wtfpl.net/txt/copying/",
+      "fetched_final_url": "https://www.wtfpl.net/txt/copying/",
+      "retrieved_utc": "2026-12-14T19:38:41Z",
+      "source_bytes": 498,
+      "source_sha256": "0356258391e190dc1d44ea01565cfe627fe44e27dad693a0a54c2483a7b223e5",
+      "content_type": "text/plain; charset=utf-8",
+      "text_bytes": 498,
+      "text_sha256": "0356258391e190dc1d44ea01565cfe627fe44e27dad693a0a54c2483a7b223e5",
+      "license_text_unmodified": true
+    },
+    {
+      "slug": "openldap-license",
+      "source": "https://www.openldap.org/doc/admin21/license.html",
+      "original_page": "https://www.openldap.org/doc/admin21/license.html",
+      "fetched_final_url": "https://www.openldap.org/doc/admin21/license.html",
+      "retrieved_utc": "2026-12-14T19:38:21Z",
+      "source_bytes": 3670,
+      "source_sha256": "d74047135d36ac352ccd86f74a9d6fc7f300e2e7b728f86c56e226775094a67a",
+      "selection": "Complete OpenLDAP 2.1 guide page, retaining the original document mode, navigation and OpenLDAP Public License version 2.7. Navigation uses absolute HTTPS links and the original contact address. The original logo is embedded as a data URL.",
+      "text_extraction": "UTF-8 text of the original PRE element with HTML character references decoded, excluding the opening newline and including the final LF.",
+      "text_bytes": 2216,
+      "text_sha256": "84508133efdc8d3c8894fd93cb3d51046a7c78134be3879ef4fbb4c740317953",
+      "html_sha256": "5d91394fd332fc0ab66821bb1529c1ddd4575d25891a62ae755ac18ab30ecedf",
+      "license_text_unmodified": true,
+      "assets": [
+        {
+          "source": "https://www.openldap.org/doc/admin21/LDAPlogo.gif",
+          "bytes": 1784,
+          "sha256": "f81da4f295f2ebb5691ef13643513fe1be412b73161170e4f088b8b17174d87d",
+          "mime_type": "image/gif"
+        }
+      ]
+    },
+    {
+      "slug": "ruby-license",
+      "source": "https://www.ruby-lang.org/en/about/license.txt",
+      "original_page": "https://www.ruby-lang.org/en/about/license.txt",
+      "fetched_final_url": "https://www.ruby-lang.org/en/about/license.txt",
+      "retrieved_utc": "2026-12-14T19:38:41Z",
+      "source_bytes": 2502,
+      "source_sha256": "f5eb1b2956d5f7a67b2e5722a3749bc2fe86f9c580f2e3f5a08519cf073b5864",
+      "content_type": "text/plain; charset=utf-8",
+      "text_bytes": 2502,
+      "text_sha256": "f5eb1b2956d5f7a67b2e5722a3749bc2fe86f9c580f2e3f5a08519cf073b5864",
+      "license_text_unmodified": true
+    },
+    {
+      "slug": "cecill-2.0",
+      "source": "https://cecill.info/licences/Licence_CeCILL_V2-en.txt",
+      "original_page": "https://cecill.info/licences/Licence_CeCILL_V2-en.txt",
+      "fetched_final_url": "https://cecill.info/licences/Licence_CeCILL_V2-en.txt",
+      "retrieved_utc": "2026-12-14T19:38:41Z",
+      "source_bytes": 21099,
+      "source_sha256": "0451b634c56ded90b29cd5e40295bcf24bd5224f5ffd7c5f1458535eb90ba85f",
+      "content_type": "text/plain; charset=utf-8",
+      "text_bytes": 21099,
+      "text_sha256": "0451b634c56ded90b29cd5e40295bcf24bd5224f5ffd7c5f1458535eb90ba85f",
       "license_text_unmodified": true
     }
   ]

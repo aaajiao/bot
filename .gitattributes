@@ -1,0 +1,6 @@
+# Preserve the bytes recorded in the archive manifest, including original line endings.
+static/archive-embeds/*.txt -text
+static/archive-embeds/*.html -text
+# WTFPL ends with a blank CRLF line. CeCILL has two lines ending in spaces.
+static/archive-embeds/wtfpl.txt whitespace=cr-at-eol,-blank-at-eof
+static/archive-embeds/cecill-2.0.txt whitespace=-blank-at-eol
