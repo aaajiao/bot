@@ -1,6 +1,6 @@
 {
   "created_utc": "2026-10-22T17:16:36.006525+00:00",
-  "purpose": "Static, unmodified public license text for existing artwork iframe references. Original hosts prohibit cross-site framing. No proxying, scripts, tracking, or third-party assets.",
+  "purpose": "Static license texts for existing artwork iframes where cross-site framing is restricted or a historical section link no longer resolves. No proxying, scripts, tracking, or external assets.",
   "files": [
     {
       "slug": "apache-license-2.0",
@@ -30,6 +30,61 @@
       "text_bytes": 35149,
       "text_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
       "html_sha256": "1b7af5d82070edc88edb02e725f8d24dd1834341d63583fdb5157a137790d404",
+      "license_text_unmodified": true
+    },
+    {
+      "slug": "unicode-exhibit-1",
+      "source": "https://web.archive.org/web/20180511171423id_/http://unicode.org/copyright.html",
+      "original_page": "https://www.unicode.org/copyright.html#Exhibit1",
+      "fetched_final_url": "https://web.archive.org/web/20180511171423id_/http://unicode.org/copyright.html",
+      "retrieved_utc": "2026-12-14T19:19:46Z",
+      "source_bytes": 16443,
+      "source_sha256": "341d64a621d779d29ed33b771798a0bc5c2acf88f28a00f355d0f70c14fe8a06",
+      "matching_capture": "https://web.archive.org/web/20180514192830id_/http://www.unicode.org/copyright.html",
+      "cdx_sha1_base32": "JLWCFPCRSXUVTGW2URG3HLRGOQWBV4LO",
+      "cdx_timestamps": [
+        "20180507060901",
+        "20180511171423",
+        "20180514192830"
+      ],
+      "selection": "2018 Exhibit 1, including its original headings and entire agreement. The local layout retains the 25% margin, colors and typefaces of the archived page, placing the exhibit first in the clipped player.",
+      "source_lines_inclusive": [
+        247,
+        306
+      ],
+      "source_section_sha256": "2a9996dc6d81701a7e85f2df055159c6be6cc08646e4b02d192800d6085f78e2",
+      "text_extraction": "UTF-8 body of the original pre element, lines 251–305, including the final LF.",
+      "text_bytes": 2788,
+      "text_sha256": "be029c50df83105a810e391778b6edcb522d6cb4b4e142332aca54437a499bf7",
+      "html_sha256": "7dc9696aabfcf58576c3bb881c2ace4975a1b1763bccfebbd0eb68cfdc689912",
+      "license_text_unmodified": true,
+      "stylesheet_source": "https://web.archive.org/web/20180511141234id_/https://www.unicode.org/webscripts/standard_styles.css",
+      "stylesheet_sha256": "b936278cc33369ea7ea4ab4b17ecd18caefeff4b6d206462ddd181e334ecd256"
+    },
+    {
+      "slug": "xfree86-general",
+      "source": "https://www.xfree86.org/3.3.6/COPYRIGHT2.html",
+      "original_page": "https://www.xfree86.org/3.3.6/COPYRIGHT2.html#5_%5Bunder_General%5D",
+      "fetched_final_url": "https://www.xfree86.org/3.3.6/COPYRIGHT2.html",
+      "retrieved_utc": "2026-12-14T19:19:35Z",
+      "source_bytes": 7622,
+      "source_sha256": "31e75ee1b77a990e977694dd07ab40b3d04922d5feb196860ebd9f05ca6412ac",
+      "matching_capture": "https://web.archive.org/web/20180531080121id_/http://www.xfree86.org/3.3.6/COPYRIGHT2.html",
+      "cdx_sha1_base32": "V4LSPHKLGYWAIIJTPOWBAJZJO7B4XI7D",
+      "cdx_timestamps": [
+        "20180423094337",
+        "20180531080121"
+      ],
+      "selection": "Berkeley-based copyrights, including 2.2.1. General (original name=\"5\", lines 44–68) and the next subsection, 2.2.2. UCB/LBL. The original background and heading hierarchy are preserved.",
+      "source_lines_inclusive": [
+        42,
+        109
+      ],
+      "source_section_sha256": "2d11c0a666cf9e85d5ea5f780db957f8b688a88b88aca2492462c3b3b109e2e0",
+      "text_extraction": "UTF-8 text of the selected HTML with tags removed, retaining the original line breaks. The HTML preserves the numbered lists.",
+      "text_bytes": 3464,
+      "text_sha256": "be22ec3ceb9aa162878f3a51fdd8ef37f1d862b8e928263dc6034ca0578ec60d",
+      "html_sha256": "025ae1b7230443d1e8efdb4b41f1d3e9cfdaf3d5a99e1f8971f66d95367ae20d",
       "license_text_unmodified": true
     }
   ]

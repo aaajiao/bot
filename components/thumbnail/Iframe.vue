@@ -1,14 +1,17 @@
 <template>
   <div class="iframe-wrapper">
     <iframe
-      sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+      :sandbox="frameSandbox(source)"
       :src="source"
       :style="styleObj"></iframe>
   </div>
 </template>
 
 <script>
+  import { frameSandbox } from '~/client/artwork-embeds.mjs'
+
   export default {
+    methods: { frameSandbox },
     props: ['source', 'dW', 'dH'],
     computed: {
       styleObj: function () {

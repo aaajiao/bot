@@ -17,7 +17,7 @@
                  :is="'m-'+fileType"
                  :dW="width"
                  :dH="height"
-                 :source="fileType==='iframe'?link:source">
+                 :source="fileType==='iframe'?frameSource(itemData, link):source">
       </component>
       <div class="tuid">{{ itemData.TUID }}</div>
     </vue-draggable-resizable>
@@ -83,6 +83,7 @@ import Uploader from '~/components/Uploader.vue'
 import Image from '~/components/thumbnail/Image.vue'
 import Video from '~/components/thumbnail/Video.vue'
 import Iframe from '~/components/thumbnail/Iframe.vue'
+import { frameSource } from '~/client/artwork-embeds.mjs'
 import Audio from '~/components/thumbnail/Audio.vue'
 import mNull from '~/components/thumbnail/Null.vue'
 
@@ -125,6 +126,7 @@ export default {
     }
   },
   methods: {
+    frameSource,
     onUpdateLink: function (val) {
       this.link = val || ''
     },
