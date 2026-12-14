@@ -1,18 +1,18 @@
 <template>
   <audio controls preload="metadata"
+         @loadedmetadata="onMetadata"
          :src="source||'#'"
          type="audio/mpeg"></audio>
 </template>
 
 <script>
   export default {
-    props: ['source', 'dW'],
-    mounted: function () {
-      this.$el.pause()
-      this.$el.addEventListener('loadedmetadata', (e) => {
-        let duration = Math.floor(this.$el.duration * 1000)
-        this.$emit('durationUpdate', duration)
-      })
+    props: ['source', 'dW', 'dH'],
+    emits: ['durationUpdate'],
+    methods: {
+      onMetadata ({ target }) {
+        this.$emit('durationUpdate', Math.floor(target.duration * 1000))
+      }
     }
   }
 </script>

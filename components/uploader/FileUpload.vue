@@ -1,7 +1,10 @@
 <template>
   <div class="file is-warning">
     <slot></slot>
-    <input-file/>
+    <input-file :name="name" :input-id="inputId" :accept="accept"
+                :directory="directory && features.directory"
+                :multiple="multiple && features.html5"
+                @select="addInputFile"/>
   </div>
 </template>
 <style>
@@ -41,6 +44,7 @@
     components: {
       InputFile
     },
+    emits: ['update:modelValue', 'input-filter', 'input-file'],
     props: {
       inputId: {
         type: String
@@ -90,7 +94,7 @@
       extensions: {
         default: Array
       },
-      value: {
+      modelValue: {
         type: Array,
         default: Array
       },
@@ -102,7 +106,7 @@
 
     data () {
       return {
-        files: this.value,
+        files: this.modelValue,
         features: {
           html5: true,
           directory: false,
@@ -143,21 +147,16 @@
       this.maps = {}
 
       this.$nextTick(() => {
-        // 更新下父级
-        if (this.$parent) {
-          this.$parent.$forceUpdate()
-        }
-
-        // 拖拽渲染
-        this.watchDrop(this.drop)
+        if (!this.destroy) this.watchDrop(this.drop)
       })
     },
 
     /**
-     * beforeDestroy
+     * beforeUnmount
      * @return {[type]} [description]
      */
-    beforeDestroy () {
+    beforeUnmount () {
+      this.watchDrop(false)
       // 已销毁
       this.destroy = true
 
@@ -211,17 +210,11 @@
         this.watchActive(active)
       },
 
-      dropActive () {
-        if (this.$parent) {
-          this.$parent.$forceUpdate()
-        }
-      },
-
       drop (value) {
         this.watchDrop(value)
       },
 
-      value (files) {
+      modelValue (files) {
         if (this.files === files) {
           return
         }
@@ -432,14 +425,8 @@
         if (dataTransfer.items && dataTransfer.items.length) {
           let items = []
           for (let i = 0; i < dataTransfer.items.length; i++) {
-            let item = dataTransfer.items[i]
-            if (item.getAsEntry) {
-              item = item.getAsEntry()
-            } else if (item.webkitGetAsEntry) {
-              item = item.webkitGetAsEntry()
-            } else {
-              item = item.getAsFile()
-            }
+            const source = dataTransfer.items[i]
+            const item = source.getAsEntry?.() || source.webkitGetAsEntry?.() || source.getAsFile()
             if (item) {
               items.push(item)
             }
@@ -477,7 +464,9 @@
       // 获得 entry
       getEntry (entry, path = '') {
         return new Promise((resolve, reject) => {
-          if (entry.isFile) {
+          if (entry instanceof File) {
+            resolve([entry])
+          } else if (entry.isFile) {
             entry.file(function (file) {
               resolve([
                 {
@@ -620,7 +609,7 @@
       },
 
       emitInput () {
-        this.$emit('input', this.files)
+        this.$emit('update:modelValue', this.files)
       },
 
       // 上传

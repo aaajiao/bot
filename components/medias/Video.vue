@@ -1,7 +1,7 @@
 <template>
   <video v-show="show"
          :width="option.width + 'px'"
-         :style="{left: option.x+'px', top: option.y+'px', display:'none','z-index':option.zIndex}"
+         :style="{left: option.x+'px', top: option.y+'px', 'z-index':option.zIndex}"
          :src="source">
   </video>
 </template>

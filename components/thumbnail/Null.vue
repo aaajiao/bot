@@ -4,7 +4,7 @@
 
 <script>
   export default {
-    props: ['source']
+    props: ['source', 'dW', 'dH']
   }
 </script>
 

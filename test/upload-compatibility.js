@@ -48,11 +48,9 @@ test('authenticated editor uploads, replaces and retains media through the /api 
       tokenDigest: require('../api/token-revocations').tokenDigest,
       createStore: () => ({ assertReadable() {}, isRevoked: () => false })
     },
-    './mongo/controllers/itemController': load('api/mongo/controllers/itemController.js', {
-      del: files => require('del')(files, { cwd: root })
-    })
+    './mongo/controllers/itemController': load('api/mongo/controllers/itemController.js', {})
   })
-  const app = require('connect')()
+  const app = require('express')()
   app.use(api.path, api.handler)
   app.use((err, req, res, next) => { res.statusCode = err.status || 500; res.end(err.code || err.name) })
   await new Promise(resolve => { server = app.listen(0, '127.0.0.1', resolve) })

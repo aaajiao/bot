@@ -155,15 +155,6 @@
       </div>
     </div>
   </div>
-  <!--<div>-->
-  <!--<componet v-if="files[0]" :is="'m-'+ type" :option="option"/>-->
-  <!--<file-upload v-model="files"-->
-  <!--post-action="/"-->
-  <!--:drop="true"-->
-  <!--@input-file="inputFile"-->
-  <!--@input-filter="inputFilter">Upload file-->
-  <!--</file-upload>-->
-  <!--</div>-->
 </template>
 <style>
   input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button {
@@ -184,6 +175,8 @@
   import mNull from '~/components/thumbnail/Null.vue'
 
   export default {
+    emits: ['update:x', 'update:y', 'update:width', 'update:height', 'update:aspect',
+      'update:time', 'update:fileType', 'update:source', 'update:link'],
     props: [
       'x',
       'y',
@@ -205,6 +198,7 @@
         isIframe: false,
         fileType: this.itemData.type || 'null',
         source: this.itemData.source || null,
+        previewUrl: null,
         // link: this.itemData.link || null,
         files: [],
         aspect: 0,
@@ -221,6 +215,9 @@
       // this.startTime = this.itemData.startTime || 0
       // this.endTime = this.itemData.endTime || 0
     },
+    beforeUnmount () {
+      this.releasePreview()
+    },
     watch: {
       fileType: function () {
         this.$emit('update:fileType', this.fileType)
@@ -229,6 +226,7 @@
         this.$emit('update:source', this.source)
       },
       isIframe: function (newValue) {
+        this.updateAspect(0)
         if (newValue) {
           this.fileType = 'iframe'
           // this.resetTime()
@@ -309,11 +307,12 @@
         this.duration = 0
       },
       resetAll: function () {
+        this.releasePreview()
         this.isIframe = false
         this.fileType = null
         this.source = null
         this.files = []
-        this.aspect = 0
+        this.updateAspect(0)
         // this.cHeight = 100
         this.resetTime()
       },
@@ -346,17 +345,18 @@
           }
         }
       },
+      releasePreview () {
+        if (this.previewUrl) {
+          URL.revokeObjectURL(this.previewUrl)
+          this.previewUrl = null
+        }
+      },
       inputFilter: function (newFile, oldFile, prevent) {
-        if (newFile || (!newFile && oldFile)) {
-          this.fileChanged = true
-        }
-        this.aspect = 0
-        // this.resetTime()
-        if (newFile && !oldFile) {
-          if (!/\.(jpeg|jpe|jpg|gif|png|mp4|wav|mp3|webp)$/i.test(newFile.name)) {
-            return prevent()
-          }
-        }
+        if (!newFile) return this.resetAll()
+        if (oldFile) return
+        if (!/\.(jpeg|jpe|jpg|gif|png|mp4|wav|mp3|webp)$/i.test(newFile.name)) return prevent()
+        this.fileChanged = true
+        this.updateAspect(0)
         if (/^image/.test(newFile.type)) {
           this.fileType = 'image'
         } else if (/^video/.test(newFile.type)) {
@@ -364,12 +364,9 @@
         } else if (/^audio/.test(newFile.type)) {
           this.fileType = 'audio'
         }
-        newFile.blob = ''
-        let URL = window.URL || window.webkitURL
-        if (URL && URL.createObjectURL) {
-          newFile.blob = URL.createObjectURL(newFile.file)
-          this.source = newFile.blob
-        }
+        this.releasePreview()
+        this.previewUrl = URL.createObjectURL(newFile.file)
+        this.source = this.previewUrl
       }
     }
   }

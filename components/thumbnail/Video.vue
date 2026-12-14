@@ -1,19 +1,18 @@
 <template>
   <video controls preload="metadata"
-         ref="container"
+         @loadedmetadata="onMetadata"
          :src="source"></video>
 </template>
 
 <script>
   export default {
-    props: ['source', 'dW'],
-    mounted: function () {
-      this.$el.addEventListener('loadedmetadata', (e) => {
-        let aspect = this.$el.videoWidth / this.$el.videoHeight
-        this.$emit('aspectUpdate', aspect)
-        let duration = Math.floor(this.$el.duration * 1000)
-        this.$emit('durationUpdate', duration)
-      })
+    props: ['source', 'dW', 'dH'],
+    emits: ['aspectUpdate', 'durationUpdate'],
+    methods: {
+      onMetadata ({ target }) {
+        if (target.videoHeight) this.$emit('aspectUpdate', target.videoWidth / target.videoHeight)
+        this.$emit('durationUpdate', Math.floor(target.duration * 1000))
+      }
     }
   }
 </script>

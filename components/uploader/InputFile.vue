@@ -3,17 +3,17 @@
     <input
       class="file-input"
       type="file"
-      :name="$parent.name"
-      :id="$parent.inputId || $parent.name"
-      :accept="$parent.accept"
+      :name="name"
+      :id="inputId || name"
+      :accept="accept"
       @change="change"
-      :webkitdirectory="$parent.directory && $parent.features.directory"
-      :directory="$parent.directory && $parent.features.directory"
-      :multiple="$parent.multiple && $parent.features.html5"
+      :webkitdirectory="directory || undefined"
+      :directory="directory || undefined"
+      :multiple="multiple"
     />
     <span class="file-cta">
       <span class="file-icon">
-        <fa-icon :icon="fas.faUpload"/>
+        <fa-icon :icon="faUpload"/>
       </span>
       <span class="file-label">
         Choose a file…
@@ -22,23 +22,20 @@
   </label>
 </template>
 <script>
-import { fas } from '@fortawesome/free-solid-svg-icons'
-  export default {
-    methods: {
-      change (e) {
-        this.$destroy()
-        this.$parent.addInputFile(e.target)
-        // eslint-disable-next-line
-        new this.constructor({
-          parent: this.$parent,
-          el: this.$el
-        })
-      }
-    },
-    computed: {
-      fas () {
-        return fas // NOT RECOMMENDED
-      }
+import { faUpload } from '@fortawesome/free-solid-svg-icons'
+
+export default {
+  props: ['name', 'inputId', 'accept', 'directory', 'multiple'],
+  emits: ['select'],
+  computed: {
+    faUpload: () => faUpload
+  },
+  methods: {
+    change (event) {
+      this.$emit('select', event.target)
+      // Allow the same file to be picked again without recreating the component.
+      event.target.value = ''
     }
   }
+}
 </script>

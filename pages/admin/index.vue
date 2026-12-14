@@ -1,26 +1,26 @@
 <template>
   <div>
-    <paginate name="projects"
-              :list="projects"
-              :per="8"
-              class="projects"
-    >
+    <div class="projects">
       <div class="columns is-multiline">
         <div class="column is-half-mobile is-one-third">
-          <a id="add-button"
-             class="button is-medium is-primary is-outlined"
-             @click="addProject">
-          <span class="icon is-small">
-             <fa-icon :icon="fas.faPlus"/>
-          </span>
-          </a>
+          <button id="add-button"
+                  type="button"
+                  aria-label="添加项目"
+                  class="button is-medium is-primary is-outlined"
+                  @click="addProject">
+            <span class="icon is-small">
+              <fa-icon :icon="faPlus"/>
+            </span>
+          </button>
         </div>
-        <div v-for="(project, index) in paginated('projects')"
+        <div v-for="project in visibleProjects"
+             :key="project._id"
              class="column is-half-mobile is-one-third">
           <div class="card">
             <header class="card-header drag-handler">
               <div class="card-header-title">
                 <a target="_blank"
+                   rel="noopener"
                    :href="project.adminUrl">
                   {{ project.title }} - [素材: {{ project.itemsCount }}]
                 </a>
@@ -32,7 +32,7 @@
                   <input class="input is-primary"
                          type="text"
                          placeholder="Primary input"
-                         @keyup.enter="save(index)"
+                         @keyup.enter="save(project)"
                          v-model="project.title">
                 </div>
               </div>
@@ -105,54 +105,56 @@
               </div>
               <time datetime="">创建: {{ project.creatFormatted }}</time>
               <time datetime="">更新: {{ project.updateFormatted }}</time>
-              <div id="color-picker"
-                   :style="{background: project.color.hex}"
-                   @mousedown.left="showColor(index)"></div>
-              <chrome-picker v-if="project.showpicker"
-                             v-model="project.color"/>
+              <button type="button"
+                      class="color-picker"
+                      aria-label="背景颜色"
+                      :aria-expanded="project.showpicker"
+                      :style="{ backgroundColor: project.color.hex }"
+                      @click="project.showpicker = !project.showpicker"></button>
+              <ChromePicker v-if="project.showpicker"
+                            class="project-picker"
+                            :formats="['hex', 'rgb', 'hsl']"
+                            :model-value="project.color.hex8 || project.color.hex"
+                            @update:model-value="setColor(project, $event)"
+                            @keydown.esc="project.showpicker = false"/>
             </div>
             <footer class="card-footer">
-              <a href="javascript:void(0)"
+              <a href="#"
                  class="card-footer-item"
-                 :value="project"
-                 @click="save(index)">保存</a>
+                 @click.prevent="save(project)">保存</a>
               <a target="_blank"
+                 rel="noopener"
                  :href="project.adminUrl"
                  class="card-footer-item">编辑</a>
-              <a href="javascript:void(0)"
+              <a href="#"
                  class="card-footer-item has-text-danger"
-                 @click="removeProject(index)">删除</a>
+                 @click.prevent="removeProject(project)">删除</a>
             </footer>
           </div>
         </div>
       </div>
-    </paginate>
-    <nav class="pagination is-right"
-         role="navigation"
-         aria-label="pagination">
-      <paginate-links for="projects"
-                      :limit="2"
-                      :show-step-links="true"
-                      :hide-single-page="true"
-                      :step-links="{
-                        next: '>',
-                        prev: '<'
-                      }"
-                      :classes="{
-                        'ul': 'pagination-list',
-                        'li > a': 'pagination-link',
-                        '.next > a': 'pagination-next',
-                        '.prev > a': 'pagination-previous'
-                      }"
-      ></paginate-links>
+    </div>
+    <nav v-if="pageCount > 1" class="pagination is-right" aria-label="项目分页">
+      <ul class="pagination-list">
+        <li>
+          <button type="button" class="pagination-previous" aria-label="上一页"
+                  :disabled="page === 1" @click="page--">&lt;</button>
+        </li>
+        <li v-for="number in pageNumbers" :key="number">
+          <button type="button" class="pagination-link"
+                  :class="{ 'is-current': page === number }"
+                  :aria-current="page === number ? 'page' : undefined"
+                  @click="page = number">{{ number }}</button>
+        </li>
+        <li>
+          <button type="button" class="pagination-next" aria-label="下一页"
+                  :disabled="page === pageCount" @click="page++">&gt;</button>
+        </li>
+      </ul>
     </nav>
   </div>
 </template>
-<style>
-body.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown), html.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown) {
-  overflow: hidden;
-}
-
+<style scoped>
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button {
   -webkit-appearance: none;
@@ -163,13 +165,21 @@ input[type=number]::-webkit-outer-spin-button {
   margin: 40px;
 }
 
-.vc-chrome {
-  position: absolute;
-  left: 50px;
-  top: 166px;
+.projects .card {
+  overflow: visible;
 }
 
-#color-picker {
+.project-picker {
+  position: absolute;
+  left: 50px;
+  bottom: 3.5rem;
+  z-index: 1;
+}
+
+.color-picker {
+  display: block;
+  cursor: pointer;
+  padding: 0;
   border: solid 1px black;
   margin-top: 10px;
   width: 20px;
@@ -190,15 +200,6 @@ input[type=number]::-webkit-outer-spin-button {
   font-size: 0.5rem;
 }
 
-.number {
-  background-color: unset;
-  border-radius: unset;
-  font-size: unset;
-  height: unset;
-  margin-right: unset;
-  padding: unset;
-}
-
 .pagination {
   margin: 80px 40px 0;
 }
@@ -209,11 +210,14 @@ time {
 }
 </style>
 <script>
-import { Chrome } from 'vue-color'
-import { fas } from '@fortawesome/free-solid-svg-icons'
+import { ChromePicker, tinycolor } from 'vue-color'
+import 'vue-color/style.css'
+import { faPlus } from '@fortawesome/free-solid-svg-icons'
+
+const pageSize = 8
 
 export default {
-  middleware: ['auth'],
+  components: { ChromePicker },
   async asyncData ({ app, params }) {
     let { data } = await app.$axios.post('/api/project')
     for (let i = 0; i < data.length; i++) {
@@ -241,25 +245,33 @@ export default {
     return { projects: data }
   },
   computed: {
-    fas () {
-      return fas // NOT RECOMMENDED
+    faPlus () { return faPlus },
+    visibleProjects () {
+      const start = (this.page - 1) * pageSize
+      return this.projects.slice(start, start + pageSize)
+    },
+    pageCount () {
+      return Math.max(1, Math.ceil(this.projects.length / pageSize))
+    },
+    pageNumbers () {
+      const first = Math.min(this.page, this.pageCount - 1)
+      return [first, first + 1]
     }
   },
-  components: {
-    'chrome-picker': Chrome
-  },
-  data: function () {
-    return {
-      paginate: ['projects']
-    }
+  data () {
+    return { page: 1 }
   },
   methods: {
-    showColor: function (index) {
-      this.projects[index].showpicker = !this.projects[index].showpicker
+    setColor (project, value) {
+      // The picker supports alpha, but the original project API saves RGB hex.
+      const color = tinycolor(value)
+      project.color = {
+        hex: color.toHexString().toUpperCase(),
+        hex8: color.toHex8String().toUpperCase()
+      }
     },
-    save: async function (index) {
+    async save (project) {
       try {
-        let project = this.projects[index]
         await this.$axios.post(project.url_update, {
           title: project.title,
           color: project.color.hex,
@@ -268,43 +280,44 @@ export default {
           endTime: (Number(project.eTimeMin) * 60 + Number(project.eTimeSec)) * 1000,
           link: project.link
         })
-      } catch (err) {
-        console.log(err)
+      } catch {
+        this.$swal({ title: '保存失败', icon: 'error' })
       }
     },
-    addProject: async function () {
+    async addProject () {
       try {
-        let { data }    = await this.$axios.post('/api/project/create', {})
-        data.color      = {
-          hex: '#FFFFFF'
-        }
+        const { data } = await this.$axios.post('/api/project/create', {})
+        data.color = { hex: data.color || '#FFFFFF' }
         data.showpicker = false
         data.itemsCount = 0
-        this.projects.splice(this.projects.length, 0, data)
-      } catch (err) {
-        console.log(err)
+        const seconds = Math.round(data.endTime / 1000) || 0
+        data.eTimeMin = Math.floor(seconds / 60)
+        data.eTimeSec = seconds % 60
+        this.projects.push(data)
+        this.page = this.pageCount
+      } catch {
+        this.$swal({ title: '创建失败', icon: 'error' })
       }
     },
-    removeProject: async function (index) {
-      this.$swal({
-                   title: '确认删除?',
-                   icon: 'warning',
-                   showCancelButton: true,
-                   cancelButtonText: '取消',
-                   confirmButtonText: '确认'
-                 }).then(async (result) => {
-        if (result.value) {
-          try {
-            let project  = this.projects[index]
-            let { data } = await this.$axios.post(project.url_delete)
-            if (data.success) {
-              this.projects.splice(index, 1)
-            }
-          } catch (err) {
-            console.log(err)
-          }
-        }
+    async removeProject (project) {
+      const result = await this.$swal({
+        title: '确认删除?',
+        icon: 'warning',
+        showCancelButton: true,
+        cancelButtonText: '取消',
+        confirmButtonText: '确认'
       })
+      if (!result.value) return
+      try {
+        const { data } = await this.$axios.post(project.url_delete)
+        const index = this.projects.indexOf(project)
+        if (data.success && index !== -1) {
+          this.projects.splice(index, 1)
+          this.page = Math.min(this.page, this.pageCount)
+        }
+      } catch {
+        this.$swal({ title: '删除失败', icon: 'error' })
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 <template>
   <div class="wrapper"
-       @mousedown.left.stop="">
+       @mousedown.left.stop>
     <vue-draggable-resizable :w="width"
                              :h="height"
                              :x="x"
@@ -62,7 +62,7 @@
             <footer class="card-footer">
               <a href="javascript:void(0)"
                  class="card-footer-item"
-                 @click.prevent="save">保存</a>
+                 @click.prevent="saveFromPanel">保存</a>
               <a href="javascript:void(0)"
                  class="card-footer-item"
                  @click.prevent="removeItem">删除</a>
@@ -80,7 +80,6 @@
 <script>
 import VueDraggableResizable from '~/components/DragResizableCard.vue'
 import Uploader from '~/components/Uploader.vue'
-import FormData from 'form-data'
 import Image from '~/components/thumbnail/Image.vue'
 import Video from '~/components/thumbnail/Video.vue'
 import Iframe from '~/components/thumbnail/Iframe.vue'
@@ -88,6 +87,7 @@ import Audio from '~/components/thumbnail/Audio.vue'
 import mNull from '~/components/thumbnail/Null.vue'
 
 export default {
+  emits: ['select', 'removeItem', 'markAsOld', 'updateItemData', 'updateItemTime'],
   components: {
     VueDraggableResizable,
     'm-uploader': Uploader,
@@ -133,6 +133,8 @@ export default {
     },
     onUpdateAspect: function (val) {
       this.aspect = val
+      // Reading an existing preview must not change its saved dimensions.
+      if (val > 0 && this.$refs.uploader?.fileChanged) this.height = Math.round(this.width / val)
     },
     onUpdateFileType: function (val) {
       // this.$emit('updateType', val, this.index)
@@ -152,6 +154,7 @@ export default {
     },
     onUpdateWidth: function (val) {
       this.width = parseInt(val)
+      if (this.aspect > 0) this.height = Math.round(this.width / this.aspect)
     },
     onUpdateHeight: function (val) {
       this.height = parseInt(val)
@@ -185,14 +188,21 @@ export default {
         }
       })
     },
+    async saveFromPanel () {
+      try {
+        await this.save()
+      } catch {
+        this.$swal({ title: '保存失败', icon: 'error' })
+      }
+    },
     save: async function () {
       let ins = this.$refs.uploader
       let f   = new FormData()
       f.append('TUID', this.itemData.TUID)
       f.append('type', ins.type)
       f.append('fileChanged', ins.fileChanged)
-      f.append('startTime', (this.itemData.sTimeMin * 60 + this.itemData.sTimeSec) * 1000 || 0)
-      f.append('endTime', (this.itemData.eTimeMin * 60 + this.itemData.eTimeSec) * 1000 || 0)
+      f.append('startTime', ((Number(this.itemData.sTimeMin) || 0) * 60 + (Number(this.itemData.sTimeSec) || 0)) * 1000)
+      f.append('endTime', ((Number(this.itemData.eTimeMin) || 0) * 60 + (Number(this.itemData.eTimeSec) || 0)) * 1000)
       f.append('x', this.x)
       f.append('y', this.y)
       f.append('width', this.width)
@@ -200,13 +210,11 @@ export default {
       f.append('zIndex', this.itemData.zIndex)
       f.append('project_id', this.pId)
       f.append('link', this.link)
-      if (ins.files && ins.files[0]) {
+      if (ins.fileChanged && !ins.isIframe && ins.files[0]) {
         f.append('file', ins.files[0].file)
       }
       if (this.itemData.new) {
-        let { data } = await this.$axios.post('/api/item/create', f, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        })
+        let { data } = await this.$axios.post('/api/item/create', f)
         if (data.success) {
           this.$emit('markAsOld', this.index)
           ins.fileChanged = false
@@ -224,9 +232,7 @@ export default {
           this.$emit('updateItemData', this.index, data.data)
         }
       } else {
-        let { data } = await this.$axios.post(this.itemData.url_update, f, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        })
+        let { data } = await this.$axios.post(this.itemData.url_update, f)
         if (data.success) {
           this.$swal({
                        title: '保存成功',

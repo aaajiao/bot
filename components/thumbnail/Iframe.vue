@@ -16,7 +16,7 @@
         let height = 1200 * this.dH / this.dW
         return {
           width: '1200px',
-          height: height,
+          height: height + 'px',
           'transform': `scale(${ratio})`,
           '-moz-transform': `scale(${ratio})`,
           '-o-transform': `scale(${ratio})`,

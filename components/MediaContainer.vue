@@ -1,7 +1,7 @@
 <template>
   <div>
-    <componet v-for="option in medias" :is="'m-'+option.type" :option="option" :key="option._id">
-    </componet>
+    <component v-for="option in medias" :is="'m-'+option.type" :option="option" :key="option._id">
+    </component>
   </div>
 </template>
 

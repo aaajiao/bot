@@ -1,1 +1,1 @@
-module.exports = require('./FileUpload.vue')
+export { default } from './FileUpload.vue'

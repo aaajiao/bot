@@ -10,7 +10,7 @@ import sys
 EXPECTED = 'v24.22.1'
 PACKAGES = {
     'email': ['express', 'mongodb', 'nodemailer', 'socket.io', 'pinyin', 'email-verify'],
-    'bot': ['connect', 'express', 'jsonwebtoken', 'express-jwt', 'mongoose', '@nuxt/core', 'multer'],
+    'bot': ['express', 'jsonwebtoken', 'express-jwt', 'mongoose', 'multer'],
 }
 
 def probe(role, target, live):

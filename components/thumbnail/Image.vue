@@ -1,15 +1,15 @@
 <template>
-  <img :src="source">
+  <img :src="source" @load="onLoad">
 </template>
 
 <script>
   export default {
-    props: ['source'],
-    mounted: function () {
-      this.$el.addEventListener('load', (e) => {
-        let aspect = this.$el.naturalWidth / this.$el.naturalHeight
-        this.$emit('aspectUpdate', aspect)
-      })
+    props: ['source', 'dW', 'dH'],
+    emits: ['aspectUpdate'],
+    methods: {
+      onLoad ({ target }) {
+        if (target.naturalHeight) this.$emit('aspectUpdate', target.naturalWidth / target.naturalHeight)
+      }
     }
   }
 </script>

@@ -1,7 +1,7 @@
 'use strict'
 
 // Preload only in an explicitly isolated, network-none retained-image fixture.
-// This checks the real Nuxt listener and retained UI, with Mongo stubbed. Real
+// This checks the Express listener and built UI, with Mongo stubbed. Real
 // Mongo CRUD is independently covered by mongodb-integration.js.
 const assert = require('node:assert/strict')
 const http = require('node:http')
@@ -35,10 +35,10 @@ function request(path, method = 'GET', data, token) {
 }
 
 async function main() {
-  await require('/app/ops/runtime/nuxt-node24.cjs').run('start')
+  await require('/app/ops/runtime/server.cjs').start('start')
   const homepage = await request('/')
   const match = homepage.text.match(/(?:src|href)="([^" ]*\/_nuxt\/[^" ]+\.js)"/)
-  assert.ok(match, 'Retained JS asset must be in homepage')
+  assert.ok(match, 'Built JS asset must be in homepage')
   const asset = await request(match[1])
   const loginPage = await request('/login')
   const anonymous = await request('/api/auth/user')

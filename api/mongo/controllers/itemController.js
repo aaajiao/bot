@@ -2,7 +2,7 @@ const Item = require('../models/item')
 // const Project = require('../models/project')
 const mongoose = require('mongoose')
 const path = require('path')
-const del = require('del')
+const fs = require('node:fs/promises')
 
 // Count Item
 // let itemCount = async (project_id) => {
@@ -57,13 +57,14 @@ let itemUpdatePost = async (req, res, next) => {
     if (item._id) {
       if (req.body.fileChanged === 'true') {
         if (item.file.name) {
-          try {
-            await del([path.resolve(__dirname, '../../../static/uploads', item.file.name)])
-            mes += `file: ${item.file.name} has been removed!`
-            updateObj.file = {}
-          } catch (err) {
-            next(err)
+          // An uploaded name is a single literal file, never a glob pattern.
+          const name = item.file.name
+          if (path.basename(name) !== name || name === '.' || name === '..') {
+            throw new Error('Invalid upload name')
           }
+          await fs.rm(path.resolve(__dirname, '../../../static/uploads', name), { force: true })
+          mes += `file: ${name} has been removed!`
+          updateObj.file = {}
         }
         if (req.file) {
           const file = req.file

@@ -10,7 +10,7 @@ const os = require('node:os')
 const path = require('node:path')
 const vm = require('node:vm')
 const mongoose = require('mongoose')
-const connect = require('connect')
+const express = require('express')
 const jwt = require('jsonwebtoken')
 const revocations = require('../api/token-revocations')
 
@@ -53,7 +53,7 @@ function appFromSource() {
   const fn = vm.runInThisContext('(function(require,module,exports,__dirname){\n' + source + '\n})', { filename: 'isolated-bot-api.js' })
   // The actual disk middleware resolves ../static/uploads from this isolated API root.
   fn(name => Object.hasOwn(stubs, name) ? stubs[name] : require(name), entry, entry.exports, path.join(temporary, 'api'))
-  const app = connect()
+  const app = express()
   app.use(entry.exports.path, entry.exports.handler)
   app.use((error, req, res, next) => {
     res.statusCode = error.status || 500

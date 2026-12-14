@@ -15,14 +15,14 @@ The interface describes it as **“A Player for DOM Elements.”** This reposito
 3. Arrange the elements and set their timing, then save.
 4. Use the preview button to open the public player; share that page's URL.
 
-Editing, uploads and deletion require authentication. The editor is built with Nuxt 2 / Vue 2; its Express API stores project and media metadata in MongoDB.
+Editing, uploads and deletion require authentication. Vue 3 renders the player and editor. Express serves the Vite build and stores project and media metadata in MongoDB.
 
 ## Build and run
 
 Use **Node 24.22.1** and **Yarn 1.22.22**. The deployed database is MongoDB 8.0.34.
 
 ```sh
-yarn install --frozen-lockfile --ignore-optional
+yarn install --frozen-lockfile --ignore-scripts
 yarn build
 ```
 
@@ -32,7 +32,7 @@ Before starting, create a private `.env` using [`.env.example`](.env.example) an
 yarn start
 ```
 
-The default port is `3000`. Use these build/start commands, which include the Node 24 compatibility entrypoint. After building, `yarn test:node24` runs the loader and build checks; `yarn test` runs the full offline suite on Linux.
+The default port is `3000`. Use `yarn dev` for local development with an isolated database. After building, run `yarn test:node24` for the asset and startup checks. Run `yarn test` for the full offline suite on Linux.
 
 ## Further documentation
 

@@ -13,8 +13,7 @@
     @dblclick="fillParent"
   >
     <div
-      v-for="handle in handles"
-      v-if="resizable"
+      v-for="handle in resizable ? handles : []"
       class="handle"
       :key="handle"
       :class="'handle-' + handle"
@@ -29,8 +28,8 @@
   import { matchesSelectorToParentElements } from './utils/dom'
 
   export default {
-    replace: true,
     name: 'VueDraggableResizable',
+    emits: ['activated', 'deactivated', 'update:active', 'dragging', 'dragstop', 'resizing', 'resizestop'],
     props: {
       aspect: {
         type: Number, default: 0
@@ -167,7 +166,7 @@
 
       this.reviewDimensions()
     },
-    beforeDestroy: function () {
+    beforeUnmount: function () {
       document.documentElement.removeEventListener('mousemove', this.handleMove, true)
       document.documentElement.removeEventListener('mousedown', this.deselect, true)
       document.documentElement.removeEventListener('mouseup', this.handleUp, true)
@@ -432,15 +431,19 @@
       },
       x: function (val) {
         this.left = val
+        if (!this.dragging && !this.resizing) this.elmX = val
       },
       y: function (val) {
         this.top = val
+        if (!this.dragging && !this.resizing) this.elmY = val
       },
       w: function (val) {
         this.width = val
+        if (!this.resizing) this.elmW = val
       },
       h: function (val) {
         this.height = val
+        if (!this.resizing) this.elmH = val
       },
       active: function (val) {
         this.enabled = val

@@ -1,7 +1,0 @@
-{
-  "name": "@bot/nuxt-listener-address",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Local IPv4 for Nuxt's listener display only",
-  "main": "index.js"
-}

@@ -5,7 +5,7 @@ const http = require('http');
 const crypto = require('crypto');
 const childProcess = require('child_process');
 const pathModule = require('path');
-const connect = require('connect');
+const express = require('express');
 const jwt = require('jsonwebtoken');
 const sourceRoot = pathModule.resolve(__dirname, '..');
 const fixtures = {
@@ -72,7 +72,7 @@ function compile(source, label) {
   const module = {exports:{}};
   const fn = vm.runInThisContext('(function(require,module,exports,__dirname,__filename){\n'+source+'\n})',{filename:'/isolated-qa/'+label+'.js'});
   fn(isolatedRequire,module,module.exports,'/isolated-qa/api','/isolated-qa/api/index.js');
-  const outer = connect();
+  const outer = express();
   outer.use(module.exports.path,module.exports.handler);
   outer.use((err,req,res,next)=>{res.statusCode=err.status||500;res.setHeader('Content-Type','application/json');res.end(JSON.stringify({status:res.statusCode,name:err.name}));});
   return {server:http.createServer(outer),stats};

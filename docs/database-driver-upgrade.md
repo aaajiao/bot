@@ -48,7 +48,7 @@ The final application image (`7a48aab79ff7…`) includes the Nuxt compile-cache 
 
 The deployed database reported MongoDB 8.0.34 with FCV 8.0. The final image retained all **57** original `.nuxt` files unchanged. These are observed cutover results, not an ongoing monitoring or future uptime guarantee.
 
-The regression source is `ops/runtime/test-node24.cjs`. `yarn test:node24` runs its eight checks, including loading Nuxt/jiti and then exercising the real MongoDB driver's dynamic import; `yarn test` includes that command. This particular regression is offline. `yarn test:database:integration` separately runs the real database/API fixture against an explicitly isolated MongoDB endpoint. The complete Nuxt-plus-real-database startup was also executed during this maintenance, as described above; it is distinct from those two test commands.
+The earlier Nuxt-specific loader tests were replaced with native module and asset checks when the client moved to Vue 3. This particular regression is offline. `yarn test:database:integration` separately runs the real database/API fixture against an explicitly isolated MongoDB endpoint. The complete Nuxt-plus-real-database startup was also executed during this maintenance, as described above; it is distinct from those two test commands.
 
 ## Build and deployment contract
 
@@ -57,7 +57,7 @@ Run from the repository root with Docker available. The fixture target contains 
 ```sh
 docker build --platform linux/amd64 --target fixture \
   -f ops/runtime/Dockerfile.database-upgrade -t bot-database-fixture:reviewed .
-docker run --rm --network none bot-database-fixture:reviewed --test test/mongoose-compatibility.js
+docker run --rm --network none bot-database-fixture:reviewed --test test/mongoose-compatibility.js test/upload-compatibility.js
 docker run --rm --network none bot-database-fixture:reviewed test/auth-hardening.js
 ```
 

@@ -5,103 +5,99 @@
          :style="{width:width+'px', height:height+'px'}"></div>
     <div class="field is-grouped">
       <p class="control">
-        <a id="add-button"
-           class="button is-medium is-primary is-outlined"
-           @mousedown.left.stop.prevent="addItem">
+        <button id="add-button"
+                type="button"
+                aria-label="添加元件"
+                class="button is-medium is-primary is-outlined"
+                @mousedown.stop
+                @click="addItem">
           <span class="icon is-small">
-            <fa-icon :icon="fas.faPlus"/>
-            <!--            <i class="fa fa-plus"></i>-->
+            <fa-icon :icon="icons.faPlus"/>
           </span>
-        </a>
+        </button>
       </p>
       <p class="control">
-        <a id="save-all-button"
-           class="button is-medium is-danger is-outlined"
-           @mousedown.left.stop.prevent="saveAll">
+        <button id="save-all-button"
+                type="button"
+                aria-label="保存全部"
+                :disabled="savingAll"
+                class="button is-medium is-danger is-outlined"
+                @mousedown.stop
+                @click="saveAll">
           <span class="icon is-small">
-            <fa-icon :icon="far.faSave"/>
+            <fa-icon :icon="icons.faSave"/>
           </span>
-        </a>
+        </button>
       </p>
       <p class="control">
         <a id="preview"
            target="_blank"
+           rel="noopener"
+           aria-label="预览"
            :href="'/'+project_id"
            class="button is-medium is-primary is-outlined">
             <span class="icon is-small">
-              <fa-icon :icon="fas.faEye"/>
+              <fa-icon :icon="icons.faEye"/>
             </span>
         </a>
       </p>
     </div>
 
-    <!--<p id="list" class="control">-->
-    <!--<a class="button is-medium is-primary is-outlined"-->
-    <!--@mousedown.left.stop.prevent="cleanAllSelected">-->
-    <!--<span class="icon is-small">-->
-    <!--<i class="fa fa-list"></i>-->
-    <!--</span>-->
-    <!--</a>-->
-    <!--</p>-->
-
     <item v-for="(item, index) in items"
           ref="container"
           :itemData="item"
           :pId="project_id"
-          :key="item.id"
+          :key="item.TUID"
           :index="index"
           :selectedIdx="selectedIdx"
           @select="onSelect"
-          @removeItem="removeItem(index)"
-          @markAsOld="index => items[index].new = false"
+          @removeItem="removeItem(item)"
+          @markAsOld="item.new = false"
           @updateItemData="updateItemData"
           @updateItemTime="updateItemTime"
     ></item>
 
     <aside v-show="selectedIdx === null && items.length"
            class="menu"
-           @mousedown.left.stop="">
+           @mousedown.left.stop>
       <p class="menu-label">
         元件列表
       </p>
-      <ul class="menu-list item-list">
+      <ul ref="itemList" class="menu-list item-list">
         <li class="item"
-            v-for="(item, index) in items"
+            v-for="item in items"
             v-show="!item.new"
-            v-dragging="{ item: item, list: items, group: 'media' }"
-            :key="index">
+            :key="item.TUID">
           <div class="field is-horizontal">
             <div class="field-label is-small">
-              <span class="icon is-small"
-                    @mousedown.left.prevent="toggleDisplay(index)">
-                 <fa-icon :icon="item.show?fas.faEye:faEyeSlash"/>
-              </span>
+              <button type="button"
+                      class="visibility icon is-small"
+                      :aria-label="item.show ? '隐藏元件' : '显示元件'"
+                      @click="item.show = !item.show">
+                <fa-icon :icon="item.show ? icons.faEye : icons.faEyeSlash"/>
+              </button>
             </div>
             <div class="field-label is-small">
               <label class="label">{{ item.TUID }}</label>
             </div>
-            <div v-if="item.startTime !==undefined"
+            <div v-if="item.startTime !== undefined"
                  class="field-label is-small">
               <label class="label">S</label>
             </div>
-            <div v-if="item.startTime !==undefined"
+            <div v-if="item.startTime !== undefined"
                  class="field-body">
               <div class="field">
                 <p class="control">
                   <input class="input is-small"
                          type="number"
-                         :value="item.sTimeMin"
-                         @change="upSTimeMin(index, $event)"
-                  >
+                         v-model="item.sTimeMin">
                 </p>
               </div>
               <div class="field">
                 <p class="control">
                   <input class="input is-small"
                          type="number"
-                         :value="item.sTimeSec"
-                         @change="upSTimeSec(index, $event)"
-                  >
+                         v-model="item.sTimeSec">
                 </p>
               </div>
             </div>
@@ -115,18 +111,14 @@
                 <p class="control">
                   <input class="input is-small"
                          type="number"
-                         :value="item.eTimeMin"
-                         @change="upETimeMin(index, $event)"
-                  >
+                         v-model="item.eTimeMin">
                 </p>
               </div>
               <div class="field">
                 <p class="control">
                   <input class="input is-small"
                          type="number"
-                         :value="item.eTimeSec"
-                         @change="upETimeSec(index, $event)"
-                  >
+                         v-model="item.eTimeSec">
                 </p>
               </div>
             </div>
@@ -134,14 +126,14 @@
         </li>
       </ul>
     </aside>
-    <!--<container v-for="c in media-containers" :key="c.id"></container>-->
   </div>
 </template>
 
 <script>
-import Item from '~/components/Item.vue'
-import { fas } from '@fortawesome/free-solid-svg-icons'
-import { far } from '@fortawesome/free-regular-svg-icons'
+import Sortable from 'sortablejs'
+import Item from '../../components/Item.vue'
+import { faEye, faEyeSlash, faPlus } from '@fortawesome/free-solid-svg-icons'
+import { faSave } from '@fortawesome/free-regular-svg-icons'
 
 const alphArr = [
   '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
@@ -202,50 +194,42 @@ export default {
     return { project_id: params.id, items: data.items, width: data.width, height: data.height }
   },
   mounted () {
-    // this.$dragging.$on('dragged', ({ value }) => {
-    //   console.log('drag')
-    //   console.log(value.item)
-    //   console.log(value.list)
-    //   console.log(value.otherData)
-    // })
-    const vm = this
-    this.$dragging.$on('dragend', () => {
-      for (let i = 0; i < this.items.length; i++) {
-        this.items[i].zIndex = 9999 - i
-      }
+    this.sortable = Sortable.create(this.$refs.itemList, {
+      draggable: 'li.item',
+      filter: 'input, button',
+      preventOnFilter: false,
+      onUpdate: this.reorder
     })
-    window.addEventListener('keyup', function (event) {
-      if (event.keyCode === 27) {
-        vm.cleanAllSelected()
-      }
-    })
+    window.addEventListener('keyup', this.onKeyUp)
+  },
+  beforeUnmount () {
+    this.sortable.destroy()
+    window.removeEventListener('keyup', this.onKeyUp)
   },
   data: function () {
     return {
-      selectedIdx: null
+      selectedIdx: null,
+      savingAll: false
     }
   },
   computed: {
-    fas () {
-      return fas // NOT RECOMMENDED
-    },
-    far () {
-      return far
+    icons () {
+      return { faEye, faEyeSlash, faPlus, faSave }
     }
   },
   methods: {
-    toggleDisplay: function (idx) {
-      this.items[idx].show = !this.items[idx].show
+    onKeyUp (event) {
+      if (event.key === 'Escape') this.cleanAllSelected()
     },
-    updateType: function (val, idx) {
-      // console.log(val)
-      // console.log(index)
-      this.items[idx].type = val
-    },
-    updateSource: function (val, idx) {
-      // console.log(val)
-      // console.log(idx)
-      this.items[idx].source = val
+    reorder ({ item, from, oldIndex, newIndex }) {
+      // Restore the old DOM order before Vue reconciles the keyed rows.
+      item.remove()
+      from.insertBefore(item, from.children[oldIndex] || null)
+      const [moved] = this.items.splice(oldIndex, 1)
+      this.items.splice(newIndex, 0, moved)
+      this.items.forEach((entry, index) => {
+        entry.zIndex = 9999 - index
+      })
     },
     updateItemTime: function (tag, val, idx) {
       switch (tag) {
@@ -263,59 +247,52 @@ export default {
           break
       }
     },
-    upSTimeMin: function (i, e) {
-      this.items[i].sTimeMin = e.target.value
-    },
-    upSTimeSec: function (i, e) {
-      this.items[i].sTimeSec = e.target.value
-    },
-    upETimeMin: function (i, e) {
-      this.items[i].eTimeMin = e.target.value
-    },
-    upETimeSec: function (i, e) {
-      this.items[i].eTimeSec = e.target.value
-    },
     onSelect: function (index) {
       this.selectedIdx = index
     },
     updateItemData: function (index, data) {
-      // console.log(data)
-      // console.log(index)
-      // console.log(this.items)
-      data.show = true
-      this.items.splice(index, 1, data)
+      // Keep local timing controls and the mounted uploader after creation.
+      Object.assign(this.items[index], data, { new: false })
     },
     addItem () {
       this.items.push({
-                        TUID: genTUID(this.items),
-                        new: true,
-                        show: true,
-                        zIndex: 9999 - this.items.length + 1
-                      })
+        TUID: genTUID(this.items),
+        new: true,
+        show: true,
+        sTimeMin: 0,
+        sTimeSec: 0,
+        eTimeMin: 0,
+        eTimeSec: 0,
+        zIndex: 9999 - this.items.length
+      })
     },
-    removeItem: async function (index) {
-      let item = this.items[index]
-      if (item.new) {
-        this.items.splice(index, 1)
-      } else {
+    async removeItem (item) {
+      if (!item.new) {
         try {
-          let { data } = await this.$axios.post(item.url_delete)
-          if (data.success) {
-            this.items.splice(index, 1)
-          }
-        } catch (err) {
-          console.log(err)
+          const { data } = await this.$axios.post(item.url_delete)
+          if (!data.success) return
+        } catch {
+          this.$swal({ title: '删除失败', icon: 'error' })
+          return
         }
       }
+      const index = this.items.indexOf(item)
+      if (index === -1) return
+      this.items.splice(index, 1)
+      if (this.selectedIdx === index) this.cleanAllSelected()
+      else if (this.selectedIdx > index) this.selectedIdx--
     },
-    saveAll: async function () {
-      this.$refs.container.forEach(function (item) {
-        item.save()
-      })
-      // TODO: loop to see if a item is new or not
-      // TODO: if new, create it
-      // TODO: if not, update it
-      // TODO: when all item saved, save project itself
+    async saveAll () {
+      if (this.savingAll) return
+      this.savingAll = true
+      try {
+        const results = await Promise.allSettled((this.$refs.container || []).map(item => item.save()))
+        if (results.some(result => result.status === 'rejected')) {
+          this.$swal({ title: '部分元件保存失败', icon: 'error' })
+        }
+      } finally {
+        this.savingAll = false
+      }
     },
     cleanAllSelected () {
       this.selectedIdx = null
@@ -324,18 +301,16 @@ export default {
 }
 </script>
 
-<style>
-html {
-  overflow: hidden;
-}
-
+<style scoped>
 #stage {
-  position: absolute;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
   width: 100vw;
   height: 100vh;
 }
 
-.dropdown {
+#stage :deep(.dropdown) {
   z-index: 99999;
 }
 
@@ -348,6 +323,8 @@ html {
 
 .menu {
   padding: 0.5rem 0;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
   border-radius: 3px;
   box-shadow: 0 2px 3px rgba(10, 10, 10, 0.1), 0 0 0 1px rgba(10, 10, 10, 0.1);
   position: absolute;
@@ -366,6 +343,15 @@ html {
 
 .menu-list li {
   padding: 0.2rem 1rem;
+  cursor: grab;
+}
+
+.visibility {
+  border: none;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
 }
 
 .menu-list li:hover {
@@ -389,17 +375,6 @@ html {
 
 .menu-list li .field-body > .field:not(:last-child) {
   margin-right: 0.25rem;
-}
-
-#list {
-  position: absolute;
-  top: 40px;
-  right: 80px;
-}
-
-#list .button {
-  width: 36px;
-  height: 36px;
 }
 
 .is-grouped {

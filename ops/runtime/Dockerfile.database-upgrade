@@ -1,21 +1,19 @@
-# Build from the repository root. The build context must contain no private data.
+# Build only from public source. Private configuration and uploads are runtime mounts.
 FROM node:24.22.1-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 AS base
 WORKDIR /app
-ENV NUXT_TELEMETRY_DISABLED=1
 COPY package.json yarn.lock ./
-COPY ops/runtime/listener-address ./ops/runtime/listener-address
 
 FROM base AS build
-RUN yarn install --frozen-lockfile --ignore-scripts --ignore-optional --non-interactive
-COPY ops/runtime/nuxt-node24.cjs ops/runtime/test-node24.cjs ./ops/runtime/
-COPY nuxt.config.js .nuxtignore ./
+# Vite's native bundler is distributed as a platform-specific optional dependency.
+RUN yarn install --frozen-lockfile --ignore-scripts --non-interactive
+COPY ops/runtime/server.cjs ops/runtime/test-node24.cjs ./ops/runtime/
+COPY index.html vite.config.mjs ./
 COPY assets ./assets
 COPY components ./components
 COPY layouts ./layouts
 COPY pages ./pages
-COPY plugins ./plugins
-COPY store ./store
-COPY static/favicon.ico ./static/
+COPY client ./client
+COPY api ./api
 RUN yarn build && yarn test:node24
 
 FROM base AS dependencies
@@ -31,11 +29,8 @@ CMD ["--test", "test/mongoose-compatibility.js", "test/upload-compatibility.js"]
 
 FROM dependencies AS runtime
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
-COPY ops/runtime/nuxt-node24.cjs ./ops/runtime/
-COPY nuxt.config.js ./
-COPY plugins ./plugins
-COPY store ./store
+COPY ops/runtime/server.cjs ./ops/runtime/
 COPY static/favicon.ico ./static/
 COPY static/archive-embeds ./static/archive-embeds
-COPY --from=build /app/.nuxt ./.nuxt
-CMD ["node", "/app/ops/runtime/nuxt-node24.cjs", "start"]
+COPY --from=build /app/dist ./dist
+CMD ["node", "/app/ops/runtime/server.cjs", "start"]
