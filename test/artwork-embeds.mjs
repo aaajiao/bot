@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { frameSource, frameSandbox, needsTerrainTimer } from '../client/artwork-embeds.mjs'
+import { runInNewContext } from 'node:vm'
+import { frameSource, frameSandbox, landscapeSource } from '../client/artwork-embeds.mjs'
 
 const read = name => readFileSync(new URL('../static/archive-embeds/' + name, import.meta.url))
 const manifest = JSON.parse(read('manifest.json'))
@@ -63,13 +64,55 @@ test('all ten original copyleft items use the local archive without rewriting th
   }
 })
 
-test('only the original berlin landscape in Apple browsers needs a refresh fallback', () => {
-  const apple = 'Apple Computer, Inc.'
-  const item = { project: '5ae758306a7e3c115efca108', _id: '5ae75f6b6a7e3c115efca10b', link: 'https://t-h-e-s-p-a-c-e.com/LLU/' }
-  assert.equal(frameSource(item), item.link)
-  assert.ok(needsTerrainTimer(item, apple))
-  assert.ok(!needsTerrainTimer(item, 'Google Inc.'))
-  for (const field of Object.keys(item)) {
-    assert.ok(!needsTerrainTimer({ ...item, [field]: 'changed' }, apple))
+test('only the original berlin frame resolves to the local terrain', () => {
+  const item = Object.freeze({ project: '5ae758306a7e3c115efca108', _id: '5ae75f6b6a7e3c115efca10b', link: manifest.landscape.source })
+  assert.equal(landscapeSource, '/archive-embeds/' + manifest.landscape.file)
+  assert.equal(frameSource(item), landscapeSource)
+  assert.equal(frameSandbox(landscapeSource), 'allow-scripts')
+  for (const field of ['project', '_id']) {
+    assert.equal(frameSource({ ...item, [field]: 'other' }), item.link)
   }
+  assert.equal(frameSource(item, 'https://example.org/'), 'https://example.org/')
+  assert.equal(frameSource(item, ''), '')
+})
+
+test('the landscape uses only the archived drawing code and stops when hidden', () => {
+  const record = manifest.landscape
+  const html = read(record.file).toString()
+  assert.equal(digest(html), record.html_sha256)
+  assert.doesNotMatch(html, /http-equiv="refresh"|\b(?:src|href)\s*=/i)
+  assert.match(html, /default-src 'none'/)
+  const [script] = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1])
+  const hash = createHash('sha256').update(script).digest('base64')
+  assert.ok(html.includes("script-src 'sha256-" + hash + "';"))
+  const terrain = script.slice(script.indexOf('      function Terrain'), script.indexOf('      const display'))
+  assert.equal(digest(terrain), record.terrain_functions_sha256)
+  assert.equal(record.refresh_ms, 10000)
+
+  const ctx = { fillRect () {} }
+  const canvas = { getContext: () => ctx }
+  const window = { innerWidth: 0, innerHeight: 0, parent: {}, addEventListener (name, fn) { this[name] = fn } }
+  let pending
+  let calls = 0
+  runInNewContext(script, {
+    document: { getElementById: () => canvas }, window,
+    Math: Object.assign(Object.create(Math), { random () { calls++; return 0.5 } }),
+    setTimeout (fn, delay) { pending = { fn, delay }; return pending },
+    clearTimeout (id) { if (pending === id) pending = null }
+  })
+  assert.equal(calls, 0)
+  assert.ok(pending.delay < record.refresh_ms)
+  window.innerWidth = 1000
+  window.innerHeight = 2000
+  for (let frame = 1; frame <= 2; frame++) {
+    pending.fn()
+    assert.deepEqual([canvas.width, canvas.height], [1000, 2000])
+    assert.equal(calls, frame * (513 * 513 - 4))
+    assert.equal(pending.delay, record.refresh_ms)
+  }
+  window.message({ source: {}, data: 'bot:landscape-ended' })
+  window.message({ source: window.parent, data: 'other' })
+  assert.ok(pending)
+  window.message({ source: window.parent, data: 'bot:landscape-ended' })
+  assert.equal(pending, null)
 })

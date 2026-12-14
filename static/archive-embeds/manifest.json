@@ -1,6 +1,6 @@
 {
   "created_utc": "2026-10-22T17:16:36.006525+00:00",
-  "purpose": "Self-contained license pages and plain text for the ten copyleft frames. Original authoring URLs are retained. The player loads no scripts, tracking or remote assets from these pages.",
+  "purpose": "Self-contained pages for copyleft and berlin. Original authoring URLs are retained. The ten license pages are static. Only the landscape runs a local drawing script.",
   "files": [
     {
       "slug": "apache-license-2.0",
@@ -187,5 +187,20 @@
       "text_sha256": "0451b634c56ded90b29cd5e40295bcf24bd5224f5ffd7c5f1458535eb90ba85f",
       "license_text_unmodified": true
     }
-  ]
+  ],
+  "landscape": {
+    "title": "Limited Landscape, Unlimited",
+    "source": "https://t-h-e-s-p-a-c-e.com/LLU/",
+    "artwork_reference": "https://eventstructure.com/Limited-Landscape-Unlimited",
+    "algorithm_credit": "Hunter Loftis, PlayfulJS terrain demo",
+    "algorithm_source": "https://github.com/hunterloftis/playfuljs-demos/blob/1dd68cb8a4da1a7b41bc9d2f29edfe3854427c62/terrain/index.html",
+    "retrieved_utc": "2026-12-14T19:49:45Z",
+    "source_bytes": 4493,
+    "source_sha256": "e4dc212e9bb75f05bce8bd003f8007f68617eaf459705e7264749e286bd2234f",
+    "file": "limited-landscape.html",
+    "html_sha256": "21c555808acfdbb52c65036ee858713daa761e587b068f741857df92f0137a61",
+    "terrain_functions_sha256": "d56bcea0003c3ddc384fdb35aea0d352fec4a6e357cd7aad5348e6357bd3f15f",
+    "refresh_ms": 10000,
+    "adaptation": "The original terrain generator and canvas renderer run on initial load and after each ten-second interval. Redrawing replaces the original document refresh. No external resources are fetched."
+  }
 }

@@ -15,9 +15,15 @@ These two sections appear near the top of self-contained pages. A fragment alone
 
 Keep these static archive files byte-exact. The manifest includes both the source and retained content hashes. Entries served as plain text have a text hash only. To compare renders, use the same browser and color preference for each pair. Keep the original 1000 × 2000 iframe viewport, scaling, clipping, timing and stacking order. Compare the layers before compositing and at their overlaps. During ordinary playback no request should leave the player origin.
 
-## Landscape refresh
+## Local playback of berlin
 
-In berlin, [Limited Landscape, Unlimited](https://t-h-e-s-p-a-c-e.com/LLU/) still draws the terrain at the original address. WebKit can postpone a child page’s 10-second refresh while other resources in the parent load. On Apple browsers each load of this specific iframe resets a 10.75-second timer. If another load has not occurred while the layer is visible, the player navigates the frame to the same URL with location.replace. This leaves browser history, the parent timeline and the source page unchanged. The extra 750 ms allows time for a normal network refresh. On slower networks, actual intervals also include loading and drawing time.
+The public player and editor use [the self-contained landscape](../static/archive-embeds/limited-landscape.html) for the original berlin frame. They retain the [authoring URL](https://t-h-e-s-p-a-c-e.com/LLU/) in the editor and database. A different project, item or URL uses its own destination. The source site is independent of this archive.
+
+The [artist’s page](https://eventstructure.com/Limited-Landscape-Unlimited) credits Hunter Loftis’s [PlayfulJS terrain algorithm](https://github.com/hunterloftis/playfuljs-demos/blob/1dd68cb8a4da1a7b41bc9d2f29edfe3854427c62/terrain/index.html). The preserved version uses the artwork’s blue background and water. The terrain functions are byte-identical to those in the archived source response. Both hashes are in the landscape entry in the manifest.
+
+- Every render creates a fresh Terrain with detail 9 and roughness 0.7 using Math.random. The original projection, default body margins, 1000 × 2000 iframe, 1.075 scale and 1000 × 503 visible crop are unchanged. A standalone window uses its own dimensions.
+- The script waits for a nonzero viewport, draws immediately and schedules the next draw ten seconds after completion. Resetting the bitmap prevents old terrain from showing through. Standalone playback continues indefinitely. In the player the parent sends a stop message when the layer is hidden, normally at 50 seconds. No browser-specific reload is needed.
+- The iframe sandbox grants only script execution and keeps the frame at an opaque origin. The content security policy permits only the known inline script and style hashes. All ten copyleft frames remain script-free. Keep the hashes and regression tests in sync with any intentional archive changes.
 
 ## Verification and release
 
@@ -29,13 +35,13 @@ yarn build
 yarn test:node24
 ```
 
-Check all ten copyleft frames through the 15–41 second interval in the player. Verify that both titles are visible even with the original stacking order. For berlin, delay a sibling resource in an isolated fixture and verify five loads including the initial landscape in the first 50 seconds. Recheck with normal loading in Safari and Chrome. No test needs to write to a live project.
+Check all ten copyleft frames through the 15–41 second interval in the player. Verify that both titles are visible even with the original stacking order. For berlin, delay a sibling resource in an isolated fixture and verify a single document load, five different drawings in the first 50 seconds and no redraw after the layer is hidden. Compare seeded drawings to the original source at the same viewport and crop. Use normal randomness for the live check. Recheck with normal loading in Safari and Chrome. No test needs to write to a live project.
 
 The host binds a persistent static directory over the one in the image. Stage new archive files from the tested image before switching the application. Verify checksums against the manifest and preserve existing uploads and archives. Keep the prior image, configuration and archive manifest for rollback. There is no database migration.
 
 ## Copyleft archive rollout on 14 December 2026
 
-The deployed application revision is `0e6a5d7ac2dd8bd06b3b53734166dd11109da792`. The Linux amd64 image is `sha256:f9eab53b0d7422e839a409f270bccbbf15a7ad0a42f7082b22aab77b1e447461`.
+The deployed application revision for this rollout was `0e6a5d7ac2dd8bd06b3b53734166dd11109da792`. The Linux amd64 image is `sha256:f9eab53b0d7422e839a409f270bccbbf15a7ad0a42f7082b22aab77b1e447461`.
 
 - Chrome 158 and WebKit 27.2 loaded all ten frames from the player origin on the public page. No third-party requests were observed. On a separate muted Chrome run, all nine media elements started, four images loaded and the player advanced to collecter at 162 seconds.
 - With video isolated, all 56 comparisons of the overlapping frames matched the prior rendering pixel for pixel across 14 timestamps, two browsers and two color schemes. Of 20 individual layer comparisons using the deployed assets, 18 were pixel-identical. In Chrome, one pixel of the isolated Unlicense layer had a slight color difference under each color scheme. The dimensions and visible text were unchanged.

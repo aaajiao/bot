@@ -2,7 +2,7 @@
   <div class="wrapper"
        :style="{left: option.x+'px', top: option.y+'px', height: option.height +'px', visibility: show?'visible':'hidden','z-index':option.zIndex}">
     <iframe :sandbox="frameSandbox(src)"
-            @load="onFrameLoad"
+            ref="frame"
             :id="option.id"
             :style="styleObj"
             :src="src">
@@ -12,31 +12,18 @@
 
 <script>
   import Media from '~/components/AbstractMedia.vue'
-  import { frameSource, frameSandbox, needsTerrainTimer } from '~/client/artwork-embeds.mjs'
+  import { frameSource, frameSandbox, landscapeSource } from '~/client/artwork-embeds.mjs'
 
   export default {
     extends: Media,
-    methods: {
-      frameSandbox,
-      onFrameLoad ({ target }) {
-        if (!needsTerrainTimer(this.option, navigator.vendor)) return
-        // WebKit can defer the child’s 10 s meta refresh until the parent’s
-        // media finish loading. Every native load cancels the pending fallback.
-        clearTimeout(this.terrainTimer)
-        this.terrainTimer = setTimeout(() => {
-          if (this.show && target.isConnected && target.src === this.option.link) {
-            target.contentWindow.location.replace(target.src)
-          }
-        }, 10750)
-      }
-    },
+    methods: { frameSandbox },
     watch: {
       show (visible) {
-        if (!visible) clearTimeout(this.terrainTimer)
+        if (!visible && this.src === landscapeSource) {
+          // A sandboxed frame has an opaque origin. Send only the stop signal.
+          this.$refs.frame.contentWindow?.postMessage('bot:landscape-ended', '*')
+        }
       }
-    },
-    beforeUnmount () {
-      clearTimeout(this.terrainTimer)
     },
     computed: {
       src () {

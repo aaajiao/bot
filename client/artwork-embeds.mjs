@@ -56,22 +56,23 @@ const archives = [
   }
 ]
 
+export const landscapeSource = '/archive-embeds/limited-landscape.html'
+
 export function frameSource (item, link = item.link) {
+  if (item.project === '5ae758306a7e3c115efca108' &&
+      item._id === '5ae75f6b6a7e3c115efca10b' &&
+      link === 'https://t-h-e-s-p-a-c-e.com/LLU/') {
+    return landscapeSource
+  }
   if (item.project !== copyleft) return link
   const match = archives.find(entry => item._id === entry.item && link === entry.original)
   return match ? match.local : link
 }
 
 export function frameSandbox (src) {
+  if (src === landscapeSource) return 'allow-scripts'
   const match = archives.find(entry => entry.local === src)
   if (!match) return 'allow-same-origin allow-scripts allow-popups allow-forms'
   // Only legacy snapshots with an explicit original-source link open a tab.
   return match.sandbox ?? ''
-}
-
-export function needsTerrainTimer (item, vendor) {
-  return item.project === '5ae758306a7e3c115efca108' &&
-    item._id === '5ae75f6b6a7e3c115efca10b' &&
-    item.link === 'https://t-h-e-s-p-a-c-e.com/LLU/' &&
-    vendor === 'Apple Computer, Inc.'
 }
