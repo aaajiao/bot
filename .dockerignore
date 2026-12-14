@@ -13,3 +13,5 @@ coverage
 static/uploads
 !api/mongo/
 !api/mongo/**
+
+.nuxt

@@ -6,17 +6,20 @@ module.exports = {
 //  srcDir: __dirname,
 //  buildDir: './dist',
   ssr: false,
+  // The Express API is mounted on this same Nuxt listener.
   axios: {
-    proxy: true
-  },
-  proxy: {
-    '/api': '0.0.0.0:3000'
+    browserBaseURL: '/'
   },
   build: {
     extractCSS: true,
+    filenames: {
+      chunk: ({ isDev }) => isDev ? '[name].js' : '[name].[contenthash:7].js'
+    },
     postcss: {
-      plugins: {
-        'postcss-custom-properties': false
+      postcssOptions: {
+        plugins: {
+          'postcss-custom-properties': false
+        }
       }
     }
   },

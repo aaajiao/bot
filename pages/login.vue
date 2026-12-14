@@ -11,7 +11,7 @@
           </div>
           <busy-overlay/>
           <div class="box">
-            <form @keydown.enter="login">
+            <form @submit.prevent="login">
               <div class="field">
                 <div class="control">
                   <input v-model="username" ref="username" class="input is-large"
@@ -31,7 +31,7 @@
                   Remember me
                 </label>
               </div>
-              <button class="button is-block is-info is-large is-fullwidth" @click="login">Login
+              <button class="button is-block is-info is-large is-fullwidth" type="submit">Login
               </button>
             </form>
           </div>

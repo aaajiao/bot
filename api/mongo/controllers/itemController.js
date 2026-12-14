@@ -10,21 +10,12 @@ const del = require('del')
 // }
 // Create new Item
 let itemCreatePost = async (req, res, next) => {
-  // if (!req.files && !req.body.url) {
-  //   return res.send({success: false, message: 'No file or iframe url!'})
-  // }
-  // console.log(req.body)
-  // console.log(req.files)
   try {
     let item = new Item()
-    if (req.files && req.files.file) {
-      let file = req.files.file
-      if (file) {
-        // console.log(file)
-        item.file = {
-          name: file.filename,
-          mimetype: file.mimetype
-        }
+    if (req.file) {
+      item.file = {
+        name: req.file.filename,
+        mimetype: req.file.mimetype
       }
     }
     if (req.body.link) {
@@ -74,8 +65,8 @@ let itemUpdatePost = async (req, res, next) => {
             next(err)
           }
         }
-        if (req.files && req.files.file) {
-          let file = req.files.file
+        if (req.file) {
+          const file = req.file
           mes += `file: ${file.filename} has been uploaded! `
           updateObj.file = {
             name: file.filename,

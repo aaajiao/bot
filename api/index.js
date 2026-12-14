@@ -5,8 +5,8 @@ const cookieParser = require('cookie-parser')
 const pCon         = require('./mongo/controllers/projectController')
 const iCon         = require('./mongo/controllers/itemController')
 const path         = require('path')
-const efp          = require('express-form-post')
-const jwt          = require('express-jwt')
+const multer       = require('multer')
+const { expressjwt } = require('express-jwt')
 const jwtB         = require('jsonwebtoken')
 const crypto       = require('crypto')
 const revocations  = require('./token-revocations')
@@ -17,16 +17,17 @@ const tokenRevocations = revocations.createStore({
   requireMount: true,
   onMaintenanceError: () => console.error('[auth] Authentication state maintenance unavailable')
 })
-// console.log(path.resolve(__dirname, '../static/uploads'))
 
-const formPost = efp({
-                       store: 'disk',
-                       promise: true,
-                       directory: path.resolve(__dirname, '../static/uploads'),
-                       filename: function (req, file, cb) {
-                         cb(Date.now() + '_' + file.originalname)
-                       }
-                     })
+const itemUpload = multer({
+  // Browsers send UTF-8 filenames in the editor's multipart requests.
+  defParamCharset: 'utf8',
+  storage: multer.diskStorage({
+    destination: path.resolve(__dirname, '../static/uploads'),
+    filename(req, file, cb) {
+      cb(null, Date.now() + '_' + file.originalname)
+    }
+  })
+}).single('file')
 
 const mongoUrl = process.env.MONGO_URL
 mongoose.connect(mongoUrl, {
@@ -51,34 +52,26 @@ const app = express()
 app.use(express.urlencoded({ extended: false }))
 app.use(cookieParser())
 app.use(bodyParser.json())
-// JWT middleware
+// Keep req.user for the editor and accept only tokens issued by this app.
 app.use(
-  jwt({
-        secret: process.env.JWT_SECRET,
-        isRevoked: (req, payload, done) => {
-          // Older unbounded tokens must be replaced by a fresh login.
-          if (!Number.isSafeInteger(payload.exp) || payload.exp <= 0) return done(null, true)
-          try {
-            req.authTokenDigest = revocations.tokenDigest(req)
-            done(null, tokenRevocations.isRevoked(req.authTokenDigest))
-          } catch (err) {
-            done(err)
-          }
-        }
-      }).unless({
-                  // Nuxt mounts this Express app at /api; match its local path.
-                  useOriginalUrl: false,
-                  path: [
-                    {
-                      url: /^\/auth\/login\/?$/,
-                      methods: ['POST']
-                    },
-                    {
-                      url: /^\/project\/[0-9a-fA-F]{24}\/?$/,
-                      methods: ['POST']
-                    }
-                  ]
-                })
+  expressjwt({
+    secret: process.env.JWT_SECRET,
+    algorithms: ['HS256'],
+    requestProperty: 'user',
+    isRevoked: async (req, token) => {
+      const payload = token && token.payload
+      if (!payload || !Number.isSafeInteger(payload.exp) || payload.exp <= 0) return true
+      req.authTokenDigest = revocations.tokenDigest(req)
+      return tokenRevocations.isRevoked(req.authTokenDigest)
+    }
+  }).unless({
+    // Nuxt mounts this Express app at /api. Match only the exact local paths.
+    useOriginalUrl: false,
+    path: [
+      { url: /^\/auth\/login\/?$/, methods: ['POST'] },
+      { url: /^\/project\/[0-9a-fA-F]{24}\/?$/, methods: ['POST'] }
+    ]
+  })
 )
 
 // -- Routes --
@@ -88,8 +81,8 @@ app.post('/project/:id', pCon.projectDetail)
 app.post('/project/delete/:id', pCon.projectDeletePost)
 app.post('/project/update/:id', pCon.projectUpdatePost)
 
-app.post('/item/create', formPost.middleware(), iCon.itemCreatePost)
-app.post('/item/update/:id', formPost.middleware(), iCon.itemUpdatePost)
+app.post('/item/create', itemUpload, iCon.itemCreatePost)
+app.post('/item/update/:id', itemUpload, iCon.itemUpdatePost)
 app.post('/item/delete/:id', iCon.itemDeletePost)
 app.post('/auth/login', (req, res, next) => {
   const { username, password } = req.body
@@ -109,7 +102,7 @@ app.post('/auth/login', (req, res, next) => {
         scope: ['bot', 'user']
       },
       process.env.JWT_SECRET,
-      { expiresIn: '24h', jwtid: crypto.randomBytes(32).toString('hex') }
+      { algorithm: 'HS256', expiresIn: '24h', jwtid: crypto.randomBytes(32).toString('hex') }
     )
     res.json({ token })
   } else {

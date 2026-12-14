@@ -23,8 +23,7 @@ const expectedVersion = process.env.BOT_TEST_EXPECTED_VERSION
 assert.match(expectedVersion || '', /^(4\.4\.30|8\.0\.34)$/)
 const database = 'bot_driver_fixture_' + crypto.randomBytes(12).toString('hex')
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'bot-driver-'))
-const uploads = path.join(temporary, 'uploads')
-fs.mkdirSync(uploads, { mode: 0o700 })
+const uploads = path.join(temporary, 'static', 'uploads')
 const stores = []
 const checks = []
 const source = fs.readFileSync(path.join(__dirname, '../api/index.js'), 'utf8')
@@ -49,11 +48,11 @@ function appFromSource() {
         stores.push(store)
         return store
       }
-    }),
-    'express-form-post': options => require('express-form-post')(Object.assign({}, options, { directory: uploads }))
+    })
   }
   const fn = vm.runInThisContext('(function(require,module,exports,__dirname){\n' + source + '\n})', { filename: 'isolated-bot-api.js' })
-  fn(name => Object.hasOwn(stubs, name) ? stubs[name] : require(name), entry, entry.exports, path.join(__dirname, '../api'))
+  // The actual disk middleware resolves ../static/uploads from this isolated API root.
+  fn(name => Object.hasOwn(stubs, name) ? stubs[name] : require(name), entry, entry.exports, path.join(temporary, 'api'))
   const app = connect()
   app.use(entry.exports.path, entry.exports.handler)
   app.use((error, req, res, next) => {
@@ -72,7 +71,7 @@ function request(port, route, data, token, multipart, method = 'POST') {
     if (multipart) {
       const boundary = 'fixture-' + crypto.randomBytes(12).toString('hex')
       body = Object.entries(data).map(([key, value]) => '--' + boundary + '\r\nContent-Disposition: form-data; name="' + key + '"\r\n\r\n' + value + '\r\n').join('')
-      if (multipart === 'file') body += '--' + boundary + '\r\nContent-Disposition: form-data; name="file"; filename="synthetic-fixture.txt"\r\nContent-Type: text/plain\r\n\r\nIsolated fixture content\r\n'
+      if (multipart === 'file') body += '--' + boundary + '\r\nContent-Disposition: form-data; name="file"; filename="synthetic-测试.txt"\r\nContent-Type: text/plain\r\n\r\nIsolated fixture content\r\n'
       body += '--' + boundary + '--\r\n'
       headers['Content-Type'] = 'multipart/form-data; boundary=' + boundary
     } else {
@@ -138,6 +137,8 @@ async function main() {
     assert.equal(first.status, 200)
     assert.equal(first.data.success, true)
     assert.equal(first.data.data.project, id)
+    assert.match(first.data.data.file.name, /^\d+_synthetic-测试\.txt$/)
+    assert.equal(first.data.data.file.mimetype, 'text/plain')
     assert.equal(fs.readFileSync(path.join(uploads, first.data.data.file.name), 'utf8'), 'Isolated fixture content')
     pass('authenticated multipart file metadata and real item insert')
     const second = await request(port, '/api/item/create', Object.assign({}, input, { TUID: 'second', type: 'iframe', link: 'https://example.invalid/', zIndex: 60 }), token, 'fields')

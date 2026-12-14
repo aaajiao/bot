@@ -1,37 +1,40 @@
-# Source builds on Node 24
+# Bot source builds and validation
 
-Use Node **24.22.1** and Yarn Classic **1.22.22**. `yarn.lock` is the canonical dependency lock. Do not run npm install against the historical package-lock.json; remove that obsolete second lock when adopting this build route. Do not commit node_modules, .nuxt, credentials, upload data, or maintenance-state.
+Use Node 24.22.1 and Yarn Classic 1.22.22. Run builds outside the production VPS. No database or application secrets are needed during compilation.
 
 ```sh
-yarn install --frozen-lockfile --ignore-optional --non-interactive
+yarn install --frozen-lockfile --ignore-optional --ignore-scripts --non-interactive
 yarn build
 yarn test:node24
+yarn test:database
 ```
 
-The build uses no database or application credentials: the wrapper disables the server during compilation. Run builds outside the small production VPS. For production startup, supply the existing private application environment and mounts, then run:
+On Linux, `yarn test` also exercises authentication and persistent revocation with `/usr/bin/flock`. These tests use synthetic credentials, temporary uploads and isolated data. For tests against a real disposable MongoDB instance, see [database compatibility](database-driver-upgrade.md).
+
+## December 2026 changes
+
+Bot uses the Nuxt 2.18.1 core and configuration packages directly. The builder, development CLI and Webpack are development dependencies. The application serves a client-rendered SPA and does not need the static generator or telemetry. Its Express API runs on the same origin. The build disables the server, and the launcher preserves native dynamic import for the MongoDB driver. The old metadata loader workaround has been removed.
+
+Nuxt 2 and Vue 2 are end-of-life. This update keeps the existing player and editor architecture. Moving to a supported framework requires separate application work.
+
+## Dependency compatibility
+
+Yarn reports some out-of-range resolutions. Keep the lockfile and the specific overrides together.
+
+- Nuxt's server reads `ip.address()` for the printed wildcard listener URL. The scoped resolution replaces the unmaintained npm package with the local [listener helper](../ops/runtime/listener-address/index.js). It reads the host's network interfaces and exposes only `address()`. The test suite checks the installed module identity. A scanner that relies on the requested dependency name alone can confuse it with the public package.
+- The auth and Axios modules retain their existing APIs. The application uses local login only. Check login, session refresh, editor requests, public playback and logout after updating dependencies.
+- Webpack 4.47.0 stays pinned for Node 24 hashing support. The development middleware declares a Webpack 5 peer. Verify the development server and its JS asset responses on dependency changes. The production container excludes the development server and the builder.
+- The remaining resolutions cover stylesheet compilation, diagnostic rendering, file watching, glob matching, caching, serialization and jsdom's HTTP agent. Recheck both the development server and a clean production build before rollout.
+
+## Image and rollout
+
+From the repository root, build the Linux amd64 image from a clean checkout. Only public source files belong in the build context.
 
 ```sh
-yarn start
+docker build --platform linux/amd64 --target runtime \
+  -f ops/runtime/Dockerfile.database-upgrade -t bot-local:reviewed .
 ```
 
-This invokes `node ops/runtime/nuxt-node24.cjs start`, sets production mode, and binds `0.0.0.0:3000` unless HOST/PORT explicitly override them. Preserve the existing private configuration, uploads and durable token-revocation directory. A build test is not deployment approval or a live login test.
+The runtime contains production dependencies and the freshly built SPA. Supply the existing private environment and the persistent static and maintenance-state mounts. Preserve any read-only source mounts only when their checksums match the image. Never mount an old API entrypoint over the new image.
 
-## December 2026 dependency update
-
-Nuxt still uses its Babel 7 preset. The build no longer installs the unused Babel 6 preset and plugins. Updating jsdom within Jest 26 removes the old request dependency. Updated Nuxt telemetry pulls in the patched URL parser.
-
-The jsdom-only resolution selects http-proxy-agent 5 so tests use @tootallnate/once 2.0.1. Yarn warns because jsdom requests version 4. A local HTTP proxy test confirmed that jsdom loaded the fixture page through version 5. Production dependency versions and integrity hashes stayed unchanged by this resolution.
-
-Nuxt 2.14 requests webpack-bundle-analyzer 3, which depends on EJS 2. The scoped Yarn resolution selects analyzer 4.10.2 to remove that dependency. Yarn warns about the major version difference. The regular production build and Nuxt’s optional static analyzer build both passed with Webpack 4.47.0. The latter generated the client HTML report and JSON stats.
-
-## Original Node 24 compatibility changes
-
-- Nuxt stays **2.14.12**. Its bundled esm3 configuration loader fails on Node24. The CommonJS wrapper loads our CommonJS config with Node's native require, then uses Nuxt's already-installed jiti for ESM-style Nuxt modules. It also avoids the obsolete CLI's incompatible macOS terminal-size helper.
-- The only dependency updates are **webpack 4.44.2 → 4.47.0** and its required **enhanced-resolve 4.5.0** (the pre-existing 4.3.0 remains for its other consumers). The Yarn resolution pins webpack exactly. The official [webpack 4.47 release](https://github.com/webpack/webpack/releases/tag/v4.47.0) supplies its own MD4 implementation on modern Node. Do **not** enable `--openssl-legacy-provider` at build or runtime. The offline test confirms native OpenSSL MD4 remains unavailable.
-- The build-time version check reads metadata for the locked @nuxt/ufo 0.5.2 and vuex 3.6.0 from their public entry locations because their old exports wildcards no longer expose package.json. This fallback is limited to those two metadata requests and only installed in build mode. Runtime module imports are unchanged.
-
-## Original Node 24 verification
-
-On macOS arm64, official Node24.22.1 archive SHA256 was checked against the official SHASUMS256.txt; original frozen installs passed, then the minimal lock change passed a frozen install. A build with .nuxt absent generated all manifest assets. Seven offline checks passed: listener/configuration, overrides, server-disabled build, invalid arguments, metadata scope, modern webpack hashing without legacy OpenSSL, and generated player/login/admin assets.
-
-Only the old Browserslist database warning remains; that data was not refreshed as part of this narrowly scoped compatibility change. This is not an upgrade or complete vulnerability audit of the legacy Nuxt/Vue dependency tree. Linux container startup and real-site validation are separate deployment checks; do not infer them solely from a successful source build.
+Before switching, compare the candidate's authenticated project count and public player response hashes with the live baseline. Preserve the previous image and Compose configuration for rollback. Recreate only the player service with its existing port, network and restart policy. Verify login, anonymous access control, assets, public player responses and the persistent mounts. Restore the previous Compose configuration and image if verification fails. Do not roll back application data.

@@ -6,7 +6,7 @@ const assert = require('node:assert/strict')
 const fs = require('fs')
 const path = require('path')
 const crypto = require('crypto')
-const { loadConfig, allowLegacyBuildMetadata } = require('./nuxt-node24.cjs')
+const { loadConfig } = require('./nuxt-node24.cjs')
 
 test('Nuxt startup preserves native dynamic import used by the MongoDB handshake', async () => {
   assert.equal(process.env.DISABLE_V8_COMPILE_CACHE, '1')
@@ -68,13 +68,20 @@ test('invalid invocation and invalid port fail explicitly', async () => {
   }
 })
 
-test('metadata compatibility applies only to the two observed old packages', () => {
-  const resolver = { requireModule: name => require(name) }
-  allowLegacyBuildMetadata({ resolver })
-  assert.equal(resolver.requireModule('@nuxt/ufo/package.json').version, '0.5.2')
-  assert.equal(resolver.requireModule('vuex/package.json').version, '3.6.0')
-  assert.equal(resolver.requireModule('path'), path)
-  assert.throws(() => resolver.requireModule('@nuxt/ufo/not-public.json'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' })
+test('Nuxt builds and serves the SPA with matching Vue runtime and compiler', async () => {
+  const config = await loadConfig('build')
+  assert.equal(config.ssr, false)
+  assert.equal(require('vue/package.json').version, require('vue-template-compiler/package.json').version)
+  assert.equal(require('@nuxt/core/package.json').version, require('@nuxt/builder/package.json').version)
+})
+
+test('the Nuxt listener uses the local address helper only', () => {
+  const { createRequire } = require('node:module')
+  const serverRequire = createRequire(require.resolve('@nuxt/server'))
+  assert.equal(serverRequire('ip/package.json').name, '@bot/nuxt-listener-address')
+  const helper = serverRequire('ip')
+  assert.deepEqual(Object.keys(helper), ['address'])
+  assert.equal(require('node:net').isIPv4(helper.address()), true)
 })
 
 test('webpack 4.47 hashing works while OpenSSL legacy MD4 remains disabled', () => {

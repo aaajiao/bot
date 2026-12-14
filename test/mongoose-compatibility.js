@@ -110,12 +110,13 @@ test('item creation uses a real ObjectId and retains multipart metadata and nume
   } }, async () => {
     const body = Object.assign({}, item, { project_id: projectId.toHexString(), width: '640', height: '480' })
     const result = await call(items.itemCreatePost, {
-      body, files: { file: { filename: 'synthetic-fixture.png', mimetype: 'image/png' } }
+      body, file: { filename: 'synthetic-fixture.png', mimetype: 'image/png' }
     })
     assert.equal(result.success, true)
     assert.ok(inserted.project instanceof mongoose.Types.ObjectId)
     assert.equal(inserted.project.toHexString(), projectId.toHexString())
     assert.equal(result.data.width, 640)
+    assert.equal(result.data.file.mimetype, 'image/png')
     assert.equal(result.data.source, '/uploads/synthetic-fixture.png')
   })
 })
@@ -134,6 +135,23 @@ test('item update retains its response contract and casts the project reference'
     assert.equal(written.$set.project.toHexString(), projectId.toHexString())
     assert.equal(written.$set.x, 42)
     assert.equal(written.$set.file, undefined)
+  })
+})
+
+test('adding media to a fileless item stores the new multipart metadata', async () => {
+  let written
+  await mockedCollection(Item, {
+    findOne: async () => Object.assign({}, item, { file: {}, type: 'iframe' }),
+    updateOne: async (filter, update) => { written = update; return { acknowledged: true, matchedCount: 1, modifiedCount: 1 } }
+  }, async () => {
+    const result = await call(items.itemUpdatePost, {
+      params: { id: itemId.toHexString() },
+      body: Object.assign({}, item, { project_id: projectId.toHexString(), fileChanged: 'true' }),
+      file: { filename: 'new-media.png', mimetype: 'image/png' }
+    })
+    assert.equal(result.success, true)
+    assert.equal(written.$set.file.name, 'new-media.png')
+    assert.equal(written.$set.file.mimetype, 'image/png')
   })
 })
 
@@ -196,8 +214,8 @@ test('initial connection failure uses a bounded pool and exits without leaking e
     },
     './mongo/controllers/projectController': {}, './mongo/controllers/itemController': {},
     './token-revocations': { createStore: () => ({}) }, dotenv: { config: noop },
-    'express-form-post': () => ({ middleware: () => noop }),
-    'express-jwt': () => ({ unless: () => noop }), jsonwebtoken: {},
+    multer: Object.assign(() => ({ single: () => noop }), { diskStorage: noop }),
+    'express-jwt': { expressjwt: () => ({ unless: () => noop }) }, jsonwebtoken: {},
     path, crypto: require('node:crypto')
   }
   const context = { module: { exports: {} }, __dirname: '/isolated-fixture/api',

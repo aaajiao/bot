@@ -63,19 +63,7 @@ docker run --rm --network none bot-database-fixture:reviewed test/auth-hardening
 
 For integration, an operator must first create a dedicated isolated Mongo container. Join only that container's network namespace, set `BOT_TEST_ISOLATED=1`, `BOT_TEST_MONGO_BASE=mongodb://127.0.0.1:27017`, and `BOT_TEST_EXPECTED_VERSION=4.4.30` or `8.0.34`, then run `test/mongodb-integration.js`. The script refuses non-loopback URLs, credentials, an existing database path, or an unreviewed server version. It never accepts a production connection string.
 
-Build the private runtime target using a local tag verified to resolve to the approved current production image ID:
-
-```sh
-docker build --platform linux/amd64 --target runtime \
-  --build-arg RETAINED_IMAGE=private-local-tag:reviewed \
-  -f ops/runtime/Dockerfile.database-upgrade -t private-local-bot:candidate .
-```
-
-The runtime image inherits private configuration and possible retained data from its base. Never publish it or put image archives into Git. Its complete production dependencies come from the pinned official Node24 Alpine stage with `--frozen-lockfile --production=true --ignore-scripts --ignore-optional`. MongoDB/Mongoose's used paths are JavaScript; the real integration and startup tests verify the resulting installation.
-
-The operator must replace the active read-only `/app/api/index.js` bind with the matching new source at the same time as the image. Preserve the unchanged token-revocation source bind, `/app/maintenance-state`, uploads, private environment, ports, network, log settings, and startup/restart policy. Otherwise an old bind will override the new image's API entrypoint. Verify all four changed API source hashes inside the running container.
-
-Keep the old application image, source bind and stopped original database data for rollback. An old image is not a safe rollback against a newly advanced database by assumption; restore the reviewed application/database pair and reconcile any writes made after cutover. Do not overwrite or downgrade the original database directory as part of this application recipe.
+The December application update replaces the retained-image runtime with a clean multi-stage build. Use the [current source and rollout instructions](source-build-node24.md). This application-only upgrade does not migrate the database or modify stored artwork.
 
 ## Primary references
 

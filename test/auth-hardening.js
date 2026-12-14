@@ -55,11 +55,17 @@ function compile(source, label) {
     './mongo/controllers/projectController':pCon,
     './mongo/controllers/itemController':iCon,
     dotenv:{config(){return {parsed:{}};}},
-    'express-form-post':()=>({middleware:()=>((req,res,next)=>{stats.multipartCalls++;next();})})
+    // The historical fixture still imports express-form-post. Neither stub writes files.
+    'express-form-post':()=>({middleware:()=>((req,res,next)=>{stats.multipartCalls++;next();})}),
+    multer:Object.assign(()=>({single:()=>((req,res,next)=>{stats.multipartCalls++;next();})}),{diskStorage(){}})
   };
   const allowed = new Set(['express','body-parser','cookie-parser','path','express-jwt','jsonwebtoken','crypto']);
   function isolatedRequire(name) {
     if(Object.prototype.hasOwnProperty.call(stubs,name))return stubs[name];
+    // The historical comparison uses the pre-v7 middleware signature.
+    if (label === 'original' && name === 'express-jwt') {
+      return opts => require('express-jwt').expressjwt({ ...opts, algorithms: ['HS256'], requestProperty: 'user' });
+    }
     if(!allowed.has(name))throw new Error('Unexpected module in isolated source');
     return require(name);
   }
@@ -118,6 +124,9 @@ function request(port,path,method,body,token,multipart) {
     count=fresh.stats.multipartCalls;r=await request(port,'/api/item/create','POST',undefined,token,true);record('valid token reaches upload parser and handler',r.status===200&&r.data.authenticated&&fresh.stats.multipartCalls===count+1,{status:r.status});
     r=await request(port,'/api/auth/user','GET',undefined,token);record('valid token user response preserved',r.status===200&&!!r.data.user,{status:r.status});
     for(const pair of [['missing',null],['invalid','not-a-token'],['expired',jwt.sign({username:'isolated-qa-user'},secret,{expiresIn:-1})]]){r=await request(port,'/api/auth/user','GET',undefined,pair[1]);record(pair[0]+' token returns401 JSON',r.status===401&&r.data.status===401&&r.data.name==='UnauthorizedError',{status:r.status});}
+    const otherAlgorithm=jwt.sign({username:'isolated-qa-user'},secret,{algorithm:'HS384',expiresIn:60});
+    r=await request(port,'/api/auth/user','GET',undefined,otherAlgorithm);
+    record('only the configured signing algorithm is accepted',r.status===401,{status:r.status});
     const legacy=jwt.sign({username:'isolated-qa-user'},secret);r=await request(port,'/api/auth/user','GET',undefined,legacy);record('legacy no-exp token rejected',r.status===401,{status:r.status});
     const stateFile=pathModule.join(stateDirectory,'token-revocations.json');
     const digest=crypto.createHash('sha256').update(token).digest('hex');
