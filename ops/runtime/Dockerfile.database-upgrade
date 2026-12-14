@@ -13,6 +13,7 @@ COPY components ./components
 COPY layouts ./layouts
 COPY pages ./pages
 COPY client ./client
+COPY static/archive-embeds/limited-landscape.html ./static/archive-embeds/
 COPY api ./api
 RUN yarn build && yarn test:node24
 

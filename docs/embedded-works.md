@@ -19,6 +19,8 @@ Keep these static archive files byte-exact. The manifest includes both the sourc
 
 The public player and editor use [the self-contained landscape](../static/archive-embeds/limited-landscape.html) for the original berlin frame. They retain the [authoring URL](https://t-h-e-s-p-a-c-e.com/LLU/) in the editor and database. A different project, item or URL uses its own destination. The source site is independent of this archive.
 
+The public player bundles the exact local HTML with the player code and supplies it to the sandboxed iframe through `srcdoc`. This avoids queueing the opening frame behind video transfers. Only the local, trusted terrain file is accepted as inline content. The editor and standalone view use the same HTML at its normal URL. The player also keeps that URL as a fallback. Build the client again after changing the archive and check that the embedded HTML matches the standalone file.
+
 The [artist’s page](https://eventstructure.com/Limited-Landscape-Unlimited) credits Hunter Loftis’s [PlayfulJS terrain algorithm](https://github.com/hunterloftis/playfuljs-demos/blob/1dd68cb8a4da1a7b41bc9d2f29edfe3854427c62/terrain/index.html). The preserved version uses the artwork’s blue background and water. The terrain functions are byte-identical to those in the archived source response. Both hashes are in the landscape entry in the manifest.
 
 - Every render creates a fresh Terrain with detail 9 and roughness 0.7 using Math.random. The original projection, default body margins, 1000 × 2000 iframe, 1.075 scale and 1000 × 503 visible crop are unchanged. A standalone window uses its own dimensions.
@@ -35,7 +37,7 @@ yarn build
 yarn test:node24
 ```
 
-Check all ten copyleft frames through the 15–41 second interval in the player. Verify that both titles are visible even with the original stacking order. For berlin, delay a sibling resource in an isolated fixture and verify a single document load, five different drawings in the first 50 seconds and no redraw after the layer is hidden. Compare seeded drawings to the original source at the same viewport and crop. Use normal randomness for the live check. Recheck with normal loading in Safari and Chrome. No test needs to write to a live project.
+Check all ten copyleft frames through the 15–41 second interval in the player. Verify that both titles are visible even with the original stacking order. For berlin, delay a sibling resource in an isolated fixture and verify that the inline frame loads once without a separate network request, produces five different drawings in the first 50 seconds and stops drawing once the layer is hidden. Compare seeded drawings to the original source at the same viewport and crop. Use normal randomness for the live check. Recheck with normal loading in Safari and Chrome. No test needs to write to a live project.
 
 The host binds a persistent static directory over the one in the image. Stage new archive files from the tested image before switching the application. Verify checksums against the manifest and preserve existing uploads and archives. Keep the prior image, configuration and archive manifest for rollback. There is no database migration.
 

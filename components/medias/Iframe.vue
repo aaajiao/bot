@@ -5,12 +5,14 @@
             ref="frame"
             :id="option.id"
             :style="styleObj"
+            :srcdoc="inlineDocument"
             :src="src">
     </iframe>
   </div>
 </template>
 
 <script>
+  import terrainHTML from '~/static/archive-embeds/limited-landscape.html?raw'
   import Media from '~/components/AbstractMedia.vue'
   import { frameSource, frameSandbox, landscapeSource } from '~/client/artwork-embeds.mjs'
 
@@ -28,6 +30,11 @@
     computed: {
       src () {
         return frameSource(this.option)
+      },
+      inlineDocument () {
+        // Start drawing before the media downloads can queue the iframe request.
+        // The archive URL remains the fallback for browsers without srcdoc.
+        return this.src === landscapeSource ? terrainHTML : undefined
       },
       styleObj: function () {
         let ratio = this.option.width / 1000
