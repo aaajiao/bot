@@ -36,7 +36,7 @@ docker run --rm --network none --read-only mongo-copy-verifier:reviewed --self-t
 docker image inspect mongo-copy-verifier:reviewed --format '{{.Id}}'
 ```
 
-The build uses `npm ci --ignore-scripts`; MongoDB driver7.7.0 is fixed. Pass the
+The build uses `npm ci --ignore-scripts` and pins MongoDB driver 7.9.1. Pass the
 reported full `sha256:` image ID to the operator. Use a private Linux named volume
 for active WiredTiger files, rather than a macOS shared folder. Private backups can
 be streamed into the source volume without exposing filesystem paths to containers.

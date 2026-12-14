@@ -1,10 +1,18 @@
 # MongoDB application compatibility
 
-The production cutover completed during the 23 October 2026 maintenance: Bot now uses MongoDB **8.0.34**, feature compatibility version **8.0**, and the database client versions below. Node remains 24.22.1 and Nuxt remains 2.14.12. The existing `.nuxt` files were preserved byte for byte. This does not establish that every old application dependency is maintained or free of vulnerabilities; the database migration remains a separate operator procedure from building this application image.
+## Current source dependencies
+
+The application pins Mongoose 9.13.5, MongoDB Node driver 7.9.1, BSON 7.3.3 and mongoose-lean-virtuals 2.1.0 in the Yarn lockfile. The offline copy verifier also pins driver 7.9.1. Rebuild the verifier with its npm lockfile before using the updated migration script. The script checks the reported driver version.
+
+The December 2026 driver update passed the isolated API and database tests on MongoDB 4.4.30 and 8.0.34 (11 checks each), 10 model compatibility tests and 57 authentication checks. The verifier passed 16 offline checks. The migration script passed 40 offline checks. These tests used synthetic data. Production deployment of this update has not been verified.
+
+## October 2026 deployment
+
+The 23 October cutover used MongoDB **8.0.34** with feature compatibility version **8.0**, Mongoose 9.11.3 and MongoDB Node driver 7.7.0. Node remained at 24.22.1 and Nuxt at 2.14.12. The existing `.nuxt` files were preserved byte for byte. The acceptance results below describe that deployment.
 
 ## Dependency and source changes
 
-The frozen Yarn lock pins Mongoose 9.11.3, MongoDB Node driver 7.7.0, BSON 7.3.3, and mongoose-lean-virtuals 2.1.0. Existing lock selectors outside this dependency change retain their resolved versions. A complete production dependency installation replaces `/app/node_modules`; copying only Mongoose over the old tree can leave incompatible nested MongoDB/BSON modules in the resolution path.
+A complete production dependency installation replaces `/app/node_modules`; copying only Mongoose over the old tree can leave incompatible nested MongoDB/BSON modules in the resolution path.
 
 The database-specific API changes are limited to four files, with one additional Nuxt startup compatibility change described below:
 

@@ -51,8 +51,8 @@ async function call(controller, request) {
 }
 
 test('maintained ODM, driver and lean plugin are pinned to the reviewed versions', () => {
-  assert.equal(mongoose.version, '9.11.3')
-  assert.equal(require('mongodb/package.json').version, '7.7.0')
+  assert.equal(mongoose.version, '9.13.5')
+  assert.equal(require('mongodb/package.json').version, '7.9.1')
   assert.equal(require('mongoose-lean-virtuals/package.json').version, '2.1.0')
   assert.equal(mongoose.connection.readyState, 0)
 })

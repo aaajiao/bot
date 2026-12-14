@@ -272,7 +272,7 @@ def verify(args, name):
                '--security-opt', 'no-new-privileges:true', '--memory', '320m', '--pids-limit', '64',
                '--interactive', args.verifier_image]
     report = js(command, b'{"maxDocumentsPerCollection":500000}', timeout=600)
-    assert report.get('passed') is True and report.get('driver') == '7.7.0', 'Fixed verifier failed'
+    assert report.get('passed') is True and report.get('driver') == '7.9.1', 'Fixed verifier failed'
     return report
 
 
