@@ -7,7 +7,7 @@ The player and editor preview load all ten copyleft frames from this installatio
 
 These two sections appear near the top of self-contained pages. A fragment alone cannot scroll a document that fits inside the 2000 px iframe, and most of that iframe can be clipped by the composition. These two pages use a restrictive content security policy and an empty iframe sandbox. Source URLs, retained lines, extraction details and hashes are in [the archive manifest](../static/archive-embeds/manifest.json).
 
-### Local playback of copyleft
+## Local playback of copyleft
 
 - The Unlicense snapshot includes the full document, embedded Inter font, navigation and CSS. It follows the system light or dark preference. Static buttons no longer run site scripts. Manual links navigate within the frame. The OpenLDAP snapshot embeds the original logo and preserves the original license and navigation layout. Neither page runs analytics or fetches fonts, styles or images at playback.
 - WTFPL, Ruby and CeCILL are served as UTF-8 plain text, including the original whitespace and line endings. There is no HTML wrapper, so the browser uses its own text renderer.
@@ -32,6 +32,15 @@ yarn test:node24
 Check all ten copyleft frames through the 15–41 second interval in the player. Verify that both titles are visible even with the original stacking order. For berlin, delay a sibling resource in an isolated fixture and verify five loads including the initial landscape in the first 50 seconds. Recheck with normal loading in Safari and Chrome. No test needs to write to a live project.
 
 The host binds a persistent static directory over the one in the image. Stage new archive files from the tested image before switching the application. Verify checksums against the manifest and preserve existing uploads and archives. Keep the prior image, configuration and archive manifest for rollback. There is no database migration.
+
+## Copyleft archive rollout on 14 December 2026
+
+The deployed application revision is `0e6a5d7ac2dd8bd06b3b53734166dd11109da792`. The Linux amd64 image is `sha256:f9eab53b0d7422e839a409f270bccbbf15a7ad0a42f7082b22aab77b1e447461`.
+
+- Chrome 158 and WebKit 27.2 loaded all ten frames from the player origin on the public page. No third-party requests were observed. On a separate muted Chrome run, all nine media elements started, four images loaded and the player advanced to collecter at 162 seconds.
+- With video isolated, all 56 comparisons of the overlapping frames matched the prior rendering pixel for pixel across 14 timestamps, two browsers and two color schemes. Of 20 individual layer comparisons using the deployed assets, 18 were pixel-identical. In Chrome, one pixel of the isolated Unlicense layer had a slight color difference under each color scheme. The dimensions and visible text were unchanged.
+- The editor fixture loaded all ten local pages and retained the original URL, geometry and timing for each saved item. The project list, seven player responses, 83 items and 72 media range samples matched the previous release. All 18 archive files and 20 public JS and CSS assets matched the local build.
+- The temporary listener handled requests during cutover. All 46 HTTPS probes succeeded. The original proxy configuration was restored, the other application and database containers kept their IDs, and the previous archive directory, image and configuration were retained.
 
 ## Previous Unicode, XFree86 and Safari rollout on 14 December 2026
 
