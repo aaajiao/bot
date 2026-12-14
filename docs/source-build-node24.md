@@ -20,6 +20,8 @@ This invokes `node ops/runtime/nuxt-node24.cjs start`, sets production mode, and
 
 Nuxt still uses its Babel 7 preset. The build no longer installs the unused Babel 6 preset and plugins. Updating jsdom within Jest 26 removes the old request dependency. Updated Nuxt telemetry pulls in the patched URL parser.
 
+The jsdom-only resolution selects http-proxy-agent 5 so tests use @tootallnate/once 2.0.1. Yarn warns because jsdom requests version 4. A local HTTP proxy test confirmed that jsdom loaded the fixture page through version 5. Production dependency versions and integrity hashes stayed unchanged by this resolution.
+
 Nuxt 2.14 requests webpack-bundle-analyzer 3, which depends on EJS 2. The scoped Yarn resolution selects analyzer 4.10.2 to remove that dependency. Yarn warns about the major version difference. The regular production build and Nuxt’s optional static analyzer build both passed with Webpack 4.47.0. The latter generated the client HTML report and JSON stats.
 
 ## Original Node 24 compatibility changes

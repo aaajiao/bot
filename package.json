@@ -53,7 +53,8 @@
   },
   "resolutions": {
     "webpack": "4.47.0",
-    "**/@nuxt/webpack/webpack-bundle-analyzer": "4.10.2"
+    "**/@nuxt/webpack/webpack-bundle-analyzer": "4.10.2",
+    "**/jsdom/http-proxy-agent": "5.0.0"
   },
   "packageManager": "yarn@1.22.22",
   "engines": {
