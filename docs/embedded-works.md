@@ -41,6 +41,17 @@ Check all ten copyleft frames through the 15–41 second interval in the player.
 
 The host binds a persistent static directory over the one in the image. Stage new archive files from the tested image before switching the application. Verify checksums against the manifest and preserve existing uploads and archives. Keep the prior image, configuration and archive manifest for rollback. There is no database migration.
 
+## Berlin landscape rollout on 14 December 2026
+
+The original local snapshot was deployed at `1ce61a6f2c9426d2eb7fb2fdb8d5ab00e1727307`. Two cold WebKit runs queued its first request behind media downloads for 6.7 and 8.0 seconds. The final player bundles the same file to avoid that queue.
+
+The deployed application revision is `16f3a60ce72fe9353d447e88c8078072ae4cbb26`. Its Linux amd64 image is `sha256:3c5bab0ffaa5debc592e20beb354394d17d2d029f2407ec9919acb5ea811be9d`.
+
+- With the same five random sequences in the original and archived versions, the full canvases and the player crops matched exactly in both Chrome and WebKit. All 20 image pairs matched across 25,030,000 pixels. Production uses unseeded browser randomness.
+- On the public berlin page, Chrome 158 and WebKit 27.2 finished their first draws 302 ms and 187 ms after the frame was created, respectively. Both rendered five different landscapes and hid the layer at 50 seconds. There were no requests to external origins in the tested interval. The native Safari 27.2 fixture also rendered five landscapes with a sibling resource delayed by 38.5 seconds.
+- Both engines passed the standalone offline check and updated the drawing dimensions after a resize. The editor preview and a simulated save preserved the authoring URL, dimensions, position and timing. All 83 layout samples across seven works matched apart from the intended frame URL and sandbox permissions.
+- The seven player responses, project list, 83 items and 72 media range samples were unchanged. All 19 archive files and 20 public JS and CSS assets matched the local build. The proxy passed all 24 HTTPS probes during the final switch. The previous image, archive directory and configuration remain available for rollback.
+
 ## Copyleft archive rollout on 14 December 2026
 
 The deployed application revision for this rollout was `0e6a5d7ac2dd8bd06b3b53734166dd11109da792`. The Linux amd64 image is `sha256:f9eab53b0d7422e839a409f270bccbbf15a7ad0a42f7082b22aab77b1e447461`.
