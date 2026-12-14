@@ -38,3 +38,11 @@ docker build --platform linux/amd64 --target runtime \
 The runtime contains production dependencies and the freshly built SPA. Supply the existing private environment and the persistent static and maintenance-state mounts. Preserve any read-only source mounts only when their checksums match the image. Never mount an old API entrypoint over the new image.
 
 Before switching, compare the candidate's authenticated project count and public player response hashes with the live baseline. Preserve the previous image and Compose configuration for rollback. Recreate only the player service with its existing port, network and restart policy. Verify login, anonymous access control, assets, public player responses and the persistent mounts. Restore the previous Compose configuration and image if verification fails. Do not roll back application data.
+
+## Verified rollout on 14 December 2026
+
+The deployed application revision is `f6a3c7e00002d972b388afb678d2dae26a13b882`. The Linux amd64 runtime image ID is `sha256:343601255ce89eac3b8f282f7cc4515f01c510226f6adf7362a544350b261b3b`. The active API entrypoint, token-revocation module, package manifest and lockfile matched the tested image. The previous image and private Compose configuration were retained on the host.
+
+Before cutover, a candidate container with read-only data mounts matched the live project list and all public player response hashes. Only the player application container was recreated. After cutover, authentication succeeded, the anonymous account request returned 401, and all 7 projects and 83 items matched the original response hashes. The public homepage, login page and six initial JS/CSS assets loaded over HTTPS. Both database containers and the other application kept their original container IDs. No production artwork was created, modified or deleted for testing.
+
+Upload, replacement, editing and logout tests used isolated fixtures. A separate browser check used an isolated MongoDB 8.0.34 instance to exercise login, session refresh, the editor, anonymous playback and logout.
