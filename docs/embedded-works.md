@@ -22,3 +22,12 @@ yarn test:node24
 Check copyleft at 15–25 seconds and 34–41 seconds in the player. Verify that both titles are visible even with the original stacking order. For berlin, delay a sibling resource in an isolated fixture and verify five loads including the initial landscape in the first 50 seconds. Recheck with normal loading in Safari and Chrome. No test needs to write to a live project.
 
 The host binds a persistent static directory over the one in the image. Stage new archive files from the tested image before switching the application. Verify checksums against the manifest and preserve existing uploads and archives. Keep the prior image, configuration and archive manifest for rollback. There is no database migration.
+
+## Verified rollout on 14 December 2026
+
+The deployed application revision is `f18141b94bcce027b5f66bf317b201c981f87320`. Its Linux amd64 image is `sha256:293ccf296a4a78b6b500db15d39647a92261d4b217283c08c35b4f5beaa48efa`.
+
+- With a sibling resource delayed by 38.5 seconds, the isolated Safari 27.2 fixture loaded the live landscape at 1.0, 12.0, 22.9, 34.5 and 45.5 seconds. The layer disappeared at the scheduled 50-second boundary.
+- After deployment, WebKit 27.2 and Chrome 158 each displayed five distinct landscapes on the public berlin page. All 11 iframe layers in the two works appeared and disappeared on schedule. Both archived headings were visible and the old destinations received no requests from these frames.
+- In an isolated editor test, both previews used local sections and the saved forms retained their original links, timings, dimensions and positions. With replacement media, 83 layout samples across all seven works matched the prior build apart from the two intended source and sandbox changes.
+- The production list, seven player responses, 83 items and byte-range samples for 72 media files matched the previous release. All 20 public JS and CSS assets and 11 archive files matched the local build. The proxy passed all 24 HTTPS checks during cutover. The previous image, configuration and archive directory were retained.
